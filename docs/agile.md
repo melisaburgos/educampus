@@ -1,8 +1,8 @@
 # Metodologías de desarrollo de software
 
-## 1. Agile
+## 1. Enfoque ágil (Agile)
 
-Agile es un enfoque flexible e iterativo para gestionar proyectos y desarrollar productos que divide el trabajo en ciclos cortos y entregas frecuentes para adaptarse rápidamente a los cambios.
+El enfoque ágil es una forma flexible e iterativa de gestionar proyectos y desarrollar productos. Divide el trabajo en ciclos cortos y favorece las entregas frecuentes para adaptarse rápidamente a los cambios.
 
 ### Cómo funciona
 
@@ -18,10 +18,10 @@ Agile es un enfoque flexible e iterativo para gestionar proyectos y desarrollar 
 
 ### Diferencias clave
 
-- **Alcance:** Agile abarca distintos enfoques y marcos (como Scrum, Kanban, Lean o XP). Scrum es solo uno de ellos, enfocado en entregas incrementales de valor.
-- **Estructura y ritmo:** Agile no impone un formato único de trabajo. Scrum organiza el trabajo en sprints fijos (normalmente de 1 a 4 semanas), con eventos definidos como Sprint Planning, Daily Scrum, Sprint Review y Sprint Retrospective.
-- **Roles:** Agile no define puestos obligatorios. Scrum establece roles concretos: Product Owner, Scrum Master y equipo de desarrollo.
-- **Flexibilidad:** Agile ofrece mayor libertad para adaptar la forma de trabajar a distintos contextos (tecnología, marketing, educación, etc.). Scrum proporciona una estructura más definida, aunque los cambios dentro de un sprint suelen dejarse para el siguiente.
+- **Alcance:** El enfoque ágil abarca distintos métodos y marcos de trabajo (como Scrum, Kanban, Lean o XP). Scrum es solo uno de ellos, enfocado en entregas incrementales de valor.
+- **Estructura y ritmo:** El enfoque ágil no impone un formato único de trabajo. Scrum organiza el trabajo en sprints fijos (normalmente de 1 a 4 semanas), con eventos definidos como Sprint Planning, Daily Scrum, Sprint Review y Sprint Retrospective.
+- **Roles:** El enfoque ágil no define puestos obligatorios. Scrum establece roles concretos: Product Owner, Scrum Master y equipo de desarrollo.
+- **Flexibilidad:** El enfoque ágil ofrece mayor libertad para adaptar la forma de trabajar a distintos contextos (tecnología, marketing, educación, etc.). Scrum proporciona una estructura más definida, aunque los cambios dentro de un sprint suelen dejarse para el siguiente.
 
 ### Los 12 principios del Manifiesto Ágil
 
@@ -159,7 +159,7 @@ Kanban se utiliza en cualquier entorno donde haya tareas repetitivas o un flujo 
 
 ## 6. Conclusión
 
-En conclusión, Agile, Scrum y Kanban buscan mejorar la organización del trabajo y facilitar el desarrollo de proyectos. Agile se basa en la adaptación a los cambios y la mejora continua, mientras que Scrum organiza el trabajo en ciclos cortos y Kanban permite visualizar las tareas y avanzar de forma continua. En mi proyecto EduCampus, estoy utilizando Kanban a través de Trello, ya que me permite organizar las tareas, controlar mi progreso y trabajar de forma ordenada y flexible.
+En conclusión, el enfoque ágil, Scrum y Kanban buscan mejorar la organización del trabajo y facilitar el desarrollo de proyectos. El enfoque ágil se basa en la adaptación a los cambios y la mejora continua, mientras que Scrum organiza el trabajo en ciclos cortos y Kanban permite visualizar las tareas y avanzar de forma continua. En mi proyecto EduCampus, estoy utilizando Kanban a través de Trello, ya que me permite organizar las tareas, controlar mi progreso y trabajar de forma ordenada y flexible.
 
 ## 7. Fuentes consultadas
 
