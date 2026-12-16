@@ -17,13 +17,15 @@ const normalizar = (texto: string) =>
 export default function Alumnos() {
   const [busqueda, setBusqueda] = useState('')
   const [modalAbierto, setModalAbierto] = useState(false)
+  const [mensaje, setMensaje] = useState('')
   const { alumnos, agregarAlumno } = useAlumnos()
 
-  const registrarAlumno = (datos: Omit<Alumno, 'id'>) => {
+ const registrarAlumno = (datos: Omit<Alumno, 'id'>) => {
     agregarAlumno(datos)
     setBusqueda('')
     setModalAbierto(false)
-  }
+    setMensaje('Alumno registrado correctamente.')
+}
 
   const alumnosFiltrados = useMemo(() => {
     const termino = normalizar(busqueda.trim())
@@ -40,6 +42,11 @@ export default function Alumnos() {
       <h2 className="text-2xl font-bold text-white mb-4">
         Gestión de alumnos
       </h2>
+      {mensaje && (
+    <p role="status" className="bg-green-100 text-green-700 p-3 rounded-lg mb-4">
+        {mensaje}
+    </p>
+)}
 
       <div className="bg-white rounded-lg p-4 mb-4">
         <div className="mb-4">
