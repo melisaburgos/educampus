@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import type { ReactNode } from 'react'
 import type { Alumno } from '../types/Alumno'
 import { AlumnoContext } from './AlumnoContextValue'
@@ -33,16 +33,15 @@ export default function AlumnoProvider({
       estado: 'baja',
     },
   ])
-
-  const agregarAlumno = (datos: Omit<Alumno, 'id'>) => {
-    setAlumnos((anteriores) => [
-      ...anteriores,
-      {
-        ...datos,
-        id: Math.max(0, ...anteriores.map((alumno) => alumno.id)) + 1,
-      },
-    ])
-  }
+const agregarAlumno = useCallback((datos: Omit<Alumno, 'id'>) => {
+  setAlumnos((anteriores) => [
+    ...anteriores,
+    {
+      ...datos,
+      id: Math.max(0, ...anteriores.map((alumno) => alumno.id)) + 1,
+    },
+  ])
+}, [])
 
   return (
     <AlumnoContext.Provider value={{ alumnos, agregarAlumno }}>
