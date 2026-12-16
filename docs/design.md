@@ -122,53 +122,6 @@ Esta organización permitirá mantener una aplicación
 dinámica, modular y fácil de mantener, evitando compartir
 información innecesaria entre los componentes.
 
-## 3. Gestión del estado de la aplicación
-
-Para gestionar el estado de EduCampus se utilizarán los
-mecanismos que proporciona React, diferenciando entre
-el estado local y el estado global de la aplicación.
-
-### Estado local
-
-Se utilizará el hook `useState` para gestionar la información
-propia de cada componente, como:
-
-- Datos introducidos en formularios.
-- Filtros y búsquedas.
-- Apertura y cierre de ventanas emergentes.
-- Listados de alumnos, profesores y matrículas.
-- Indicadores de carga.
-- Mensajes de confirmación y error.
-
-### Estado global
-
-Se utilizará Context API para compartir información entre
-los diferentes componentes de la aplicación, como:
-
-- Usuario autenticado.
-- Estado de la sesión.
-- Perfil del usuario (administrador o alumno).
-- Información necesaria para controlar la navegación.
-
-Esta configuración estará organizada dentro de la carpeta
-`frontend/src/context/`.
-
-### Comunicación y actualización de datos
-
-Se utilizará el hook `useEffect` cuando sea necesario
-sincronizar los componentes con la API del backend.
-
-Las peticiones se realizarán de forma asíncrona mediante
-Fetch API, permitiendo consultar y actualizar la información
-sin recargar completamente la página.
-
-La validación de los permisos de acceso y la seguridad
-de los datos se realizarán también en el backend.
-
-Esta organización permitirá mantener una aplicación
-dinámica, modular y fácil de mantener, evitando compartir
-información innecesaria entre los componentes.
-
 ## 4. Diseño del backend y API REST
 
 El backend de EduCampus se desarrollará utilizando Node.js
@@ -338,8 +291,8 @@ El backend será responsable de validar la información,
 comprobar los permisos de acceso y garantizar la
 integridad de los datos.
 
-Las contraseñas se almacenarán mediante un sistema
-de hash seguro.
+Las contraseñas se almacenarán mediante un sistema de
+hash seguro.
 
 La información estará centralizada en una base de datos
 alojada en un entorno accesible desde internet, evitando
