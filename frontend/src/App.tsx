@@ -12,6 +12,9 @@ import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import Footer from './components/Footer'
 import { useAlumnos } from './hooks/useAlumnos'
+import AlumnoStats from './components/AlumnoStats'
+
+
 function App() {
   const [nombre, setNombre] = useState('')
   const [busqueda, setBusqueda] = useState('')
@@ -65,9 +68,7 @@ const alumnosFiltrados = useMemo(() => {
 
   <main className="flex-1 min-w-0 p-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-      <Card title="Total de alumnos">
-        <p className="text-3xl font-bold">150</p>
-      </Card>
+      <AlumnoStats />
       <Card title="Profesores">
         <p className="text-3xl font-bold">24</p>
       </Card>
