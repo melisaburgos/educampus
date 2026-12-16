@@ -17,22 +17,33 @@ export default function AlumnoForm({
     const [apellidos, setApellidos] = useState('')
     const [estudios, setEstudios] = useState('')
     const [estado, setEstado] = useState<Alumno['estado']>('alta')
+    const [error, setError] = useState('')
 
-    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-event.preventDefault()
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
 
-if (!nombre.trim() || !apellidos.trim() || !estudios.trim()) {
-    return
-}
-onSave({
-    nombre: nombre.trim(),
-    apellidos: apellidos.trim(),
-    estudios: estudios.trim(),
-    estado,
-})
+    if (!nombre.trim() || !apellidos.trim() || !estudios.trim()) {
+        setError('Debes completar todos los campos obligatorios.')
+        return
     }
+
+    setError('')
+
+    onSave({
+        nombre: nombre.trim(),
+        apellidos: apellidos.trim(),
+        estudios: estudios.trim(),
+        estado,
+    })
+}  
+
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    {error && (
+        <p role="alert" className="text-sm text-red-600">
+            {error}
+        </p>
+    )}
             <Input
             name="nombre"
             label="Nombre"
