@@ -1,51 +1,62 @@
-import { useState, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import type { ReactNode } from 'react'
 import type { Alumno } from '../types/Alumno'
 import { AlumnoContext } from './AlumnoContextValue'
+import { obtenerAlumnos, crearAlumno } from '../api/client'
 
 interface AlumnoProviderProps {
-  children: ReactNode
+    children: ReactNode
 }
 
 export default function AlumnoProvider({
-  children,
+    children,
 }: AlumnoProviderProps) {
-  const [alumnos, setAlumnos] = useState<Alumno[]>([
-    {
-      id: 1,
-      nombre: 'Laura',
-      apellidos: 'García Pérez',
-      estudios: 'DAM',
-      estado: 'alta',
-    },
-    {
-      id: 2,
-      nombre: 'Daniel',
-      apellidos: 'López Martin',
-      estudios: 'DAW',
-      estado: 'alta',
-    },
-    {
-      id: 3,
-      nombre: 'Marta',
-      apellidos: 'Ruiz Garcia',
-      estudios: 'DAM',
-      estado: 'baja',
-    },
-  ])
-const agregarAlumno = useCallback((datos: Omit<Alumno, 'id'>) => {
-  setAlumnos((anteriores) => [
-    ...anteriores,
-    {
-      ...datos,
-      id: Math.max(0, ...anteriores.map((alumno) => alumno.id)) + 1,
-    },
-  ])
-}, [])
+    const [alumnos, setAlumnos] = useState<Alumno[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+    const [intento, setIntento] = useState(0)
 
-  return (
-    <AlumnoContext.Provider value={{ alumnos, agregarAlumno }}>
-      {children}
-    </AlumnoContext.Provider>
-  )
+    useEffect(() => {
+        let activo = true
+
+        obtenerAlumnos()
+            .then(datos => {
+                if (activo) setAlumnos(datos)
+            })
+            .catch(error => {
+                if (activo) setError(error.message)
+            })
+            .finally(() => {
+                if (activo) setLoading(false)
+            })
+
+        return () => {
+            activo = false
+        }
+    }, [intento])
+
+    const recargarAlumnos = useCallback(() => {
+        setLoading(true)
+        setError('')
+        setIntento(anterior => anterior + 1)
+    }, [])
+
+    const agregarAlumno = useCallback(async (datos: Omit<Alumno, 'id'>) => {
+        const alumno = await crearAlumno(datos)
+        setAlumnos(anteriores => [...anteriores, alumno])
+    }, [])
+
+    return (
+        <AlumnoContext.Provider
+            value={{
+                alumnos,
+                loading,
+                error,
+                recargarAlumnos,
+                agregarAlumno
+            }}
+        >
+            {children}
+        </AlumnoContext.Provider>
+    )
 }

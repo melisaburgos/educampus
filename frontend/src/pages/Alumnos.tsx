@@ -18,14 +18,15 @@ export default function Alumnos() {
   const [busqueda, setBusqueda] = useState('')
   const [modalAbierto, setModalAbierto] = useState(false)
   const [mensaje, setMensaje] = useState('')
-  const { alumnos, agregarAlumno } = useAlumnos()
+  const { alumnos, agregarAlumno, loading, error, recargarAlumnos } = useAlumnos()
 
- const registrarAlumno = (datos: Omit<Alumno, 'id'>) => {
-    agregarAlumno(datos)
-    setBusqueda('')
-    setModalAbierto(false)
-    setMensaje('Alumno registrado correctamente.')
+ const registrarAlumno = async (datos: Omit<Alumno, 'id'>) => {
+  await agregarAlumno(datos)
+  setBusqueda('')
+  setModalAbierto(false)
+  setMensaje('Alumno registrado correctamente.')
 }
+
 
   const alumnosFiltrados = useMemo(() => {
     const termino = normalizar(busqueda.trim())
@@ -61,7 +62,21 @@ export default function Alumnos() {
           placeholder="Buscar alumno..."
         />
       </div>
+{loading && (
+  <p role="status" className="text-white">
+    Cargando alumnos...
+  </p>
+)}
 
+{error && (
+  <div role="alert" className="bg-red-100 text-red-700 p-4 rounded-lg mb-4">
+    <p>{error}</p>
+    <Button onClick={recargarAlumnos}>
+      Reintentar
+    </Button>
+  </div>
+)}
+{!loading && !error && (
       <DataTable
         data={alumnosFiltrados}
         columns={[
@@ -77,6 +92,7 @@ export default function Alumnos() {
           },
         ]}
       />
+)}
 
       <Modal
         isOpen={modalAbierto}
