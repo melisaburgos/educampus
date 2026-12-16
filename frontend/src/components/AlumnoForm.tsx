@@ -5,7 +5,7 @@ import Input from './Input'
 import Button from './Button'
 
 interface AlumnoFormProps {
-    onSave: (alumno: Omit<Alumno, 'id'>) => void
+   onSave: (alumno: Omit<Alumno, 'id'>) => Promise<void>
     onCancel: () => void
 }
 
@@ -18,24 +18,34 @@ export default function AlumnoForm({
     const [estudios, setEstudios] = useState('')
     const [estado, setEstado] = useState<Alumno['estado']>('alta')
     const [error, setError] = useState('')
+    const [guardando, setGuardando] = useState(false)
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  event.preventDefault()
 
-    if (!nombre.trim() || !apellidos.trim() || !estudios.trim()) {
-        setError('Debes completar todos los campos obligatorios.')
-        return
-    }
+  if (guardando) return
 
-    setError('')
+  if (!nombre.trim() || !apellidos.trim() || !estudios.trim()) {
+    setError('Debes completar todos los campos obligatorios.')
+    return
+  }
 
-    onSave({
-        nombre: nombre.trim(),
-        apellidos: apellidos.trim(),
-        estudios: estudios.trim(),
-        estado,
+  setError('')
+  setGuardando(true)
+
+  try {
+    await onSave({
+      nombre: nombre.trim(),
+      apellidos: apellidos.trim(),
+      estudios: estudios.trim(),
+      estado,
     })
-}  
+  } catch (error) {
+    setError(error instanceof Error ? error.message : 'Error al registrar alumno.')
+  } finally {
+    setGuardando(false)
+  }
+}
 
     return (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -85,9 +95,9 @@ export default function AlumnoForm({
                 <Button variant="secondary" onClick={onCancel}>
                     Cancelar
                 </Button>
-                <Button type="submit">
-                    Guardar alumno
-                </Button>
+                <Button type="submit" disabled={guardando}>
+  {guardando ? 'Guardando...' : 'Guardar alumno'}
+</Button>
             </div>
         </form>
     )

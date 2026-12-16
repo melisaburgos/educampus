@@ -2,9 +2,12 @@ import { createContext } from 'react'
 import type { Alumno } from '../types/Alumno'
 
 interface AlumnoContextType {
-  alumnos: Alumno[]
-  agregarAlumno: (datos: Omit<Alumno, 'id'>) => void
+    alumnos: Alumno[]
+    loading: boolean
+    error: string
+    recargarAlumnos: () => void
+    agregarAlumno: (datos: Omit<Alumno, 'id'>) => Promise<void>
 }
 
 export const AlumnoContext =
-  createContext<AlumnoContextType | null>(null)
+    createContext<AlumnoContextType | null>(null)
