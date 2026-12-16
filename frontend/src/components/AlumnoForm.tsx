@@ -1,0 +1,83 @@
+import { useState } from 'react'
+import type { SubmitEvent } from 'react'
+import type { Alumno } from '../types/Alumno'
+import Input from './Input'
+import Button from './Button'
+
+interface AlumnoFormProps {
+    onSave: (alumno: Omit<Alumno, 'id'>) => void
+    onCancel: () => void
+}
+
+export default function AlumnoForm({
+    onSave,
+    onCancel,
+}: AlumnoFormProps) {
+    const [nombre, setNombre] = useState('')
+    const [apellidos, setApellidos] = useState('')
+    const [estudios, setEstudios] = useState('')
+    const [estado, setEstado] = useState<Alumno['estado']>('alta')
+
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+event.preventDefault()
+
+if (!nombre.trim() || !apellidos.trim() || !estudios.trim()) {
+    return
+}
+onSave({
+    nombre: nombre.trim(),
+    apellidos: apellidos.trim(),
+    estudios: estudios.trim(),
+    estado,
+})
+    }
+    return (
+        <form onSubmit={handleSubmit} className="space-y-4">
+            <Input
+            name="nombre"
+            label="Nombre"
+            value={nombre}
+            onChange={setNombre}
+            required
+            />
+            <Input
+            name="apellidos"
+            label="Apellidos"
+            value={apellidos}
+            onChange={setApellidos}
+            required
+            />
+            <Input
+            name="estudios"
+            label="Estudios"
+            value={estudios}
+            onChange={setEstudios}
+            required
+            />
+            <div>
+                <label htmlFor="estado" className="block text-sm font-medium mb-2">
+                    Estado
+                </label>
+
+                <select
+                id="estado"
+                value={estado}
+                onChange={(e) => setEstado(e.target.value as Alumno['estado'])}
+                className="w-full rounded-lg border border-slate-300 p-2"
+                >
+                    <option value="alta">Alta</option>
+                    <option value="baja">Baja</option>
+                </select>
+            </div>
+
+            <div className="flex justify-end gap-3">
+                <Button variant="secondary" onClick={onCancel}>
+                    Cancelar
+                </Button>
+                <Button type="submit">
+                    Guardar alumno
+                </Button>
+            </div>
+        </form>
+    )
+}

@@ -3,11 +3,14 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { BrowserRouter } from 'react-router-dom'
+import AlumnoProvider from './context/AlumnoContext'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-    <App />
+    <AlumnoProvider>
+  <App />
+</AlumnoProvider>
     </BrowserRouter>
   </StrictMode>,
 )
