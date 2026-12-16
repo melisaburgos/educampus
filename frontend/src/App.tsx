@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react'
+import { useState, useMemo } from 'react'
 import Button from './components/Button'
 import Input from './components/Input'
 import Card from './components/Card'
@@ -11,8 +11,7 @@ import AlumnoForm from './components/AlumnoForm'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import Footer from './components/Footer'
-import { AlumnoContext } from './context/AlumnoContextValue'
-
+import { useAlumnos } from './hooks/useAlumnos'
 function App() {
   const [nombre, setNombre] = useState('')
   const [busqueda, setBusqueda] = useState('')
@@ -27,13 +26,7 @@ function App() {
   { label: 'Asignaturas', path: '/asignaturas' },
   { label: 'Calendario académico', path: '/calendario' },
 ]
-const contexto = useContext(AlumnoContext)
-
-if (!contexto) {
-  throw new Error('AlumnoContext no disponible')
-}
-
-const { alumnos, agregarAlumno } = contexto
+const { alumnos, agregarAlumno } = useAlumnos()
 
 const registrarAlumno = (datos: Omit<Alumno, 'id'>) => {
   agregarAlumno(datos)
@@ -47,11 +40,15 @@ const normalizar = (texto: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
 
-const alumnosFiltrados = alumnos.filter((alumno) =>
-  normalizar(
-    `${alumno.nombre} ${alumno.apellidos} ${alumno.estudios} ${alumno.estado}`
-  ).includes(normalizar(busqueda.trim()))
-)
+const alumnosFiltrados = useMemo(() => {
+  const termino = normalizar(busqueda.trim())
+
+  return alumnos.filter((alumno) =>
+    normalizar(
+      `${alumno.nombre} ${alumno.apellidos} ${alumno.estudios} ${alumno.estado}`
+    ).includes(termino)
+  )
+}, [alumnos, busqueda])
   return (
     <div className="min-h-screen bg-slate-900">
   <Header
