@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import type { ReactNode } from 'react'
 import type { Alumno } from '../types/Alumno'
 import { AlumnoContext } from './AlumnoContextValue'
-import { obtenerAlumnos, crearAlumno } from '../api/client'
+import { obtenerAlumnos, crearAlumno, actualizarAlumno, eliminarAlumno } from '../api/client'
 
 interface AlumnoProviderProps {
     children: ReactNode
@@ -45,7 +45,19 @@ export default function AlumnoProvider({
         const alumno = await crearAlumno(datos)
         setAlumnos(anteriores => [...anteriores, alumno])
     }, [])
+const editarAlumno = useCallback(async (id: number, datos: Omit<Alumno, 'id'>) => {
+    const actualizado = await actualizarAlumno(id, datos)
+    setAlumnos(anteriores =>
+        anteriores.map(alumno => alumno.id === id ? actualizado : alumno)
+    )
+}, [])
 
+const borrarAlumno = useCallback(async (id: number) => {
+    await eliminarAlumno(id)
+    setAlumnos(anteriores =>
+        anteriores.filter(alumno => alumno.id !== id)
+    )
+}, [])
     return (
         <AlumnoContext.Provider
             value={{
@@ -53,7 +65,9 @@ export default function AlumnoProvider({
                 loading,
                 error,
                 recargarAlumnos,
-                agregarAlumno
+                agregarAlumno,
+                editarAlumno,
+                borrarAlumno
             }}
         >
             {children}

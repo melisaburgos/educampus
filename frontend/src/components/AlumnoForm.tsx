@@ -5,18 +5,20 @@ import Input from './Input'
 import Button from './Button'
 
 interface AlumnoFormProps {
-   onSave: (alumno: Omit<Alumno, 'id'>) => Promise<void>
+    alumno?: Alumno
+    onSave: (alumno: Omit<Alumno, 'id'>) => Promise<void>
     onCancel: () => void
 }
 
 export default function AlumnoForm({
+    alumno,
     onSave,
     onCancel,
 }: AlumnoFormProps) {
-    const [nombre, setNombre] = useState('')
-    const [apellidos, setApellidos] = useState('')
-    const [estudios, setEstudios] = useState('')
-    const [estado, setEstado] = useState<Alumno['estado']>('alta')
+    const [nombre, setNombre] = useState(alumno?.nombre ?? '')
+    const [apellidos, setApellidos] = useState(alumno?.apellidos ?? '')
+    const [estudios, setEstudios] = useState(alumno?.estudios ?? '')
+    const [estado, setEstado] = useState<Alumno['estado']>(alumno?.estado ?? 'alta')
     const [error, setError] = useState('')
     const [guardando, setGuardando] = useState(false)
 
