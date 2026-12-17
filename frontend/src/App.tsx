@@ -3,9 +3,10 @@ import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import Footer from './components/Footer'
 import Inicio from './pages/Inicio'
-import Alumnos from './pages/Alumnos'
-import Seccion from './pages/Seccion'
-import NotFound from './pages/NotFound'
+const Alumnos = lazy(() => import('./pages/Alumnos'))
+const Seccion = lazy(() => import('./pages/Seccion'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+import { lazy, Suspense } from 'react'
 
 function App() {
   const location = useLocation()
@@ -36,6 +37,7 @@ function App() {
         />
 
         <main className="flex-1 min-w-0 p-6">
+          <Suspense fallback={<p role="status">Cargando página...</p>}>
           <Routes>
             <Route path="/" element={<Inicio />} />
 
@@ -63,6 +65,7 @@ function App() {
 
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </main>
       </div>
 
