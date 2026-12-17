@@ -11,9 +11,9 @@ de forma repetitiva.
 | Archivo | Función |
 |---|---|
 | AlumnoContextValue.ts | Define el contexto y sus tipos. |
-| AlumnoContext.tsx | Gestiona el estado global mediante el Provider. |
+| AlumnoContext.tsx | Gestiona el estado global mediante el Provider, carga datos de la API y actualiza el estado tras las operaciones CRUD. |
 | useAlumnos.ts | Facilita el acceso al contexto. |
-| App.tsx | Consume los datos y registra alumnos. |
+| Alumnos.tsx | Consume el contexto y permite registrar, modificar y eliminar alumnos. |
 | AlumnoStats.tsx | Muestra el número total de alumnos. |
 | main.tsx | Incorpora el Provider a la aplicación. |
 

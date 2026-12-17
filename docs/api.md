@@ -24,7 +24,9 @@ npm install
 npm run dev
 ```
 
-URL base: http://localhost:3000/api/v1
+URL base local: `http://localhost:3000/api/v1`
+
+URL base en producción: `https://educampus-virid.vercel.app/api/v1`
 
 ## 4. Endpoints
 
@@ -86,4 +88,4 @@ Actualmente los datos ficticios se almacenan en memoria.
 La base de datos y los controles de acceso se incorporarán
 posteriormente.
 
-La siguiente etapa será conectar el frontend con la API.
+El frontend ya consume esta API mediante el cliente descrito en [api-client.md](./api-client.md).
