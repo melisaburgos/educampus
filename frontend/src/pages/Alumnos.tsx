@@ -18,15 +18,39 @@ export default function Alumnos() {
   const [busqueda, setBusqueda] = useState('')
   const [modalAbierto, setModalAbierto] = useState(false)
   const [mensaje, setMensaje] = useState('')
-  const { alumnos, agregarAlumno, loading, error, recargarAlumnos } = useAlumnos()
+  const [alumnoSeleccionado, setAlumnoSeleccionado] = useState<Alumno | null>(null)
+  const { alumnos, agregarAlumno, editarAlumno, borrarAlumno, loading, error, recargarAlumnos } = useAlumnos()
 
- const registrarAlumno = async (datos: Omit<Alumno, 'id'>) => {
-  await agregarAlumno(datos)
-  setBusqueda('')
-  setModalAbierto(false)
-  setMensaje('Alumno registrado correctamente.')
+const registrarAlumno = async (datos: Omit<Alumno, 'id'>) => {
+    if (alumnoSeleccionado) {
+        await editarAlumno(alumnoSeleccionado.id, datos)
+        setMensaje('Alumno actualizado correctamente.')
+    } else {
+        await agregarAlumno(datos)
+        setMensaje('Alumno registrado correctamente.')
+    }
+
+    setBusqueda('')
+    setModalAbierto(false)
+    setAlumnoSeleccionado(null)
+}
+const abrirEdicion = (alumno: Alumno) => {
+    setAlumnoSeleccionado(alumno)
+    setModalAbierto(true)
 }
 
+const confirmarEliminacion = async (id: number) => {
+    if (!window.confirm('¿Deseas eliminar este alumno?')) return
+
+    setMensaje('')
+
+    try {
+        await borrarAlumno(id)
+        setMensaje('Alumno eliminado correctamente.')
+    } catch (error) {
+        window.alert(error instanceof Error ? error.message : 'Error al eliminar alumno.')
+    }
+}
 
   const alumnosFiltrados = useMemo(() => {
     const termino = normalizar(busqueda.trim())
@@ -90,22 +114,46 @@ export default function Alumnos() {
               <StatusBadge status={alumno.estado} />
             ),
           },
-        ]}
+        {
+    header: 'Acciones',
+    render: (alumno) => (
+        <div className="flex gap-2">
+            <Button onClick={() => abrirEdicion(alumno)}>
+                Editar
+            </Button>
+            <Button
+                variant="danger"
+                onClick={() => confirmarEliminacion(alumno.id)}
+            >
+                Eliminar
+            </Button>
+        </div>
+    ),
+},
+]}
       />
+
 )}
 
-      <Modal
-        isOpen={modalAbierto}
-        title="Registrar alumno"
-        onClose={() => setModalAbierto(false)}
-      >
-        {modalAbierto && (
-          <AlumnoForm
+   <Modal
+    isOpen={modalAbierto}
+    title={alumnoSeleccionado ? 'Editar alumno' : 'Registrar alumno'}
+    onClose={() => {
+        setModalAbierto(false)
+        setAlumnoSeleccionado(null)
+    }}
+>
+    {modalAbierto && (
+        <AlumnoForm
+            alumno={alumnoSeleccionado ?? undefined}
             onSave={registrarAlumno}
-            onCancel={() => setModalAbierto(false)}
-          />
-        )}
-      </Modal>
+            onCancel={() => {
+                setModalAbierto(false)
+                setAlumnoSeleccionado(null)
+            }}
+        />
+    )}
+</Modal>   
     </>
   )
 }

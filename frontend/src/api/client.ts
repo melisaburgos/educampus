@@ -15,7 +15,9 @@ async function solicitar<T>(
     const datos = await respuesta.json().catch(() => null)
     throw new Error(datos?.error || `Error HTTP ${respuesta.status}`)
   }
-
+if (respuesta.status === 204) {
+  return undefined as T
+}
   return respuesta.json()
 }
 
@@ -28,5 +30,21 @@ export function crearAlumno(datos: Omit<Alumno, 'id'>): Promise<Alumno> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(datos),
+  })
+}
+export function actualizarAlumno(
+  id: number,
+  datos: Omit<Alumno, 'id'>
+): Promise<Alumno> {
+  return solicitar<Alumno>(`/alumnos/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(datos),
+  })
+}
+
+export function eliminarAlumno(id: number): Promise<void> {
+  return solicitar<void>(`/alumnos/${id}`, {
+    method: 'DELETE',
   })
 }
