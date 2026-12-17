@@ -39,3 +39,15 @@ el menú lateral y el pie de página.
 
 Las secciones de profesores, matrículas, asignaturas
 y calendario están preparadas para su desarrollo posterior.
+
+## 6. Lazy Loading
+
+Se ha implementado la carga diferida de componentes mediante
+React.lazy y Suspense para optimizar la carga inicial de EduCampus.
+
+La página de Inicio se carga directamente, mientras que los
+componentes Alumnos, Seccion y NotFound se cargan bajo demanda.
+
+Se ha comprobado su funcionamiento mediante la pestaña Network
+de las herramientas de desarrollo de Chrome, verificando que
+los componentes secundarios se descargan al acceder a ellos.
