@@ -6,6 +6,8 @@
 |---|---|
 | Navegación entre páginas | Correcto |
 | Registro de alumnos | Correcto |
+| Modificación de alumnos | Correcto |
+| Eliminación de alumnos | Correcto |
 | Validación de formularios | Correcto |
 | Cancelación de formularios | Correcto |
 | Búsqueda y filtrado | Correcto |
@@ -14,6 +16,8 @@
 | Recarga de datos desde la API | Correcto |
 | Página 404 | Correcto |
 | Gestión de errores de conexión | Correcto |
+| Comunicación con la API en producción | Correcto |
+| Funcionamiento sin servidores locales | Correcto |
 
 ## 2. Diseño responsive
 
@@ -35,4 +39,4 @@ En esta revisión no se han detectado nuevos errores.
 ## 5. Conclusión
 
 Las funcionalidades implementadas superan las pruebas
-manuales realizadas.
+manuales realizadas. Las comprobaciones de producción corresponden a las pruebas realizadas durante el despliegue. La recarga no garantiza persistencia definitiva, ya que el backend almacena los datos en memoria.

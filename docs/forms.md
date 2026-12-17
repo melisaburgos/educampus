@@ -19,9 +19,9 @@ innecesarios.
 
 ## 4. Gestión de datos
 
-La función registrarAlumno añade el alumno al estado
-global mediante Context API, limpia el buscador
-y cierra el formulario.
+El formulario permite registrar y modificar alumnos mediante peticiones
+asíncronas a la API REST. En la edición, los campos se inicializan con los datos del alumno seleccionado.
+Durante el guardado se desactiva el botón de envío y se muestran los errores si la operación falla.
+Context API mantiene sincronizados los datos entre los componentes.
 
-Actualmente los datos se mantienen en memoria.
-Posteriormente se conectarán con la API REST.
+Actualmente los datos se almacenan en la memoria del servidor.
