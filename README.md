@@ -92,14 +92,14 @@ Se utilizan relaciones entre tablas y restricciones para evitar registros duplic
 - Persistencia de sesiones en PostgreSQL.
 - Protección de las rutas académicas mediante autenticación.
 
-Todas las cuentas tienen las mismas funcionalidades. La API utiliza el identificador de la sesión para consultar y modificar exclusivamente los registros de esa cuenta. Las cuentas nuevas comienzan vacías y los datos existentes se conservan en su cuenta propietaria. El aislamiento se ha comprobado manualmente en local con dos cuentas. La validación de producción está pendiente.
+Todas las cuentas tienen las mismas funcionalidades. La API utiliza el identificador de la sesión para consultar y modificar exclusivamente los registros de esa cuenta. Las cuentas nuevas comienzan vacías y los datos existentes se conservan en su cuenta propietaria. El aislamiento se ha comprobado manualmente tanto en local como en producción: una cuenta de prueba creó un alumno y otra cuenta no pudo verlo en su listado; las cuentas recién registradas comenzaron vacías. Todas las cuentas, incluida la cuenta de demostración llamada administrador, tienen acceso únicamente a sus propios datos.
 
 ## 🌐 Despliegue
 
 - **Frontend:** [EduCampus](https://educampus-frontend.vercel.app)
 - **Backend:** https://educampus-virid.vercel.app
 
-La actualización del despliegue está pendiente de validación. Véase [la configuración de Vercel](./docs/deployment.md).
+El despliegue en producción se ha validado manualmente desde la URL pública. Véase [la configuración de Vercel](./docs/deployment.md).
 
 ## 📡 API REST
 
@@ -183,6 +183,8 @@ Acceder a http://localhost:5173.
 - Registro e inicio de sesión.
 - Cierre y recuperación de sesión.
 - Bloqueo del acceso a la API sin autenticación.
+- Pruebas manuales en producción: CRUD con Laura, registro de Marcos, separación de registros entre cuentas, navegación en incógnito y mantenimiento de sesión al recargar.
+- Pruebas unitarias de cabeceras, origen autorizado y tratamiento de errores (`backend/test/seguridad.test.js`).
 - Actualización de estadísticas.
 - Reacciones de la mascota interactiva.
 - Compilación del frontend y revisión con ESLint.
@@ -203,9 +205,9 @@ El proyecto se desarrolla mediante metodología Agile y Kanban, utilizando ramas
 
 ## 📌 Estado del proyecto
 
-Desarrollo funcional completado en el entorno local, con persistencia de datos, autenticación básica y mascota interactiva.
+Desarrollo funcional desplegado y validado manualmente en producción, con persistencia de datos, autenticación, separación de cuentas y mascota interactiva.
 
-Aislamiento comprobado en local. Pendiente de actualizar y validar el despliegue en producción.
+Queda pendiente configurar y verificar la limitación de intentos de autenticación en Vercel, revisar las dependencias y realizar pruebas de seguridad más amplias. Véase [la revisión de seguridad](./docs/seguridad.md).
 
 ## 👩‍💻 Autora
 

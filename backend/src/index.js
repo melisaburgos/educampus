@@ -13,6 +13,7 @@ import authRoutes from "./routes/auth.routes.js";
 import { pool } from "./config/db.js";
 import { requerirSesion } from "./middlewares/auth.middleware.js";
 import { protegerOrigen } from "./middlewares/origen.middleware.js";
+import { cabecerasSeguridad } from "./middlewares/seguridad.middleware.js";
 
 dotenv.config()
 
@@ -38,13 +39,16 @@ if (process.env.VERCEL === "1") {
 }
 app.disable("x-powered-by");
 
+app.use("/api/v1", cabecerasSeguridad);
+
 app.use(cors({
     origin: origenFrontend,
     credentials: true
 }));
 
 app.use('/api/v1', protegerOrigen(origenFrontend));
-app.use(express.json());
+// Los formularios académicos envían JSON pequeño; no se aceptan cuerpos ilimitados.
+app.use(express.json({ limit: "32kb" }));
 
 const PgSession = connectPgSimple(session);
 
