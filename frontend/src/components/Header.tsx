@@ -4,10 +4,9 @@ import { useAuth } from "../hooks/useAuth";
 interface HeaderProps {
     title: string;
     userName: string;
-    role: string;
 }
 
-export default function Header({ title, userName, role }: HeaderProps) {
+export default function Header({ title, userName }: HeaderProps) {
     const { logout } = useAuth();
     const [cerrando, setCerrando] = useState(false);
 
@@ -48,7 +47,7 @@ export default function Header({ title, userName, role }: HeaderProps) {
                 <div>
                     <p className="font-semibold">{userName}</p>
                     <p className="text-sm text-blue-200 capitalize">
-                        {role}
+                        Mi espacio académico
                     </p>
                 </div>
 

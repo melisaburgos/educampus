@@ -43,6 +43,7 @@ app.use(session({
         maxAge: 8 * 60 * 60 * 1000
     }
 }));
+// Todas las cuentas tienen los mismos CRUD; los servicios limitan los datos por usuario.
 app.use("/api/v1/alumnos", requerirSesion, alumnoRoutes);
 app.use("/api/v1/profesores", requerirSesion, profesorRoutes);
 app.use("/api/v1/calendario", requerirSesion, calendarioRoutes);

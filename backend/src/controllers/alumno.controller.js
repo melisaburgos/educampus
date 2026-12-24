@@ -11,6 +11,10 @@ function validarAlumno(datos) {
         ["alta", "baja"].includes(datos.estado);
 }
 
+function validarId(id) {
+    return Number.isInteger(id) && id > 0 && id <= 2147483647;
+}
+
 function prepararDatos(datos) {
     return {
         nombre: datos.nombre.trim(),
@@ -22,7 +26,7 @@ function prepararDatos(datos) {
 
 export async function listar(req, res, next) {
     try {
-        const alumnos = await servicio.obtenerAlumnos();
+        const alumnos = await servicio.obtenerAlumnos(req.usuario.id);
         res.status(200).json(alumnos);
     } catch (error) {
         next(error);
@@ -31,8 +35,11 @@ export async function listar(req, res, next) {
 
 export async function obtener(req, res, next) {
     try {
+        if (!validarId(Number(req.params.id))) {
+            return res.status(400).json({ error: "ID incorrecto" });
+        }
         const alumno = await servicio.obtenerAlumno(
-            Number(req.params.id)
+            req.usuario.id, Number(req.params.id)
         );
 
         if (!alumno) {
@@ -56,7 +63,7 @@ export async function crear(req, res, next) {
         }
 
         const alumno = await servicio.crearAlumno(
-            prepararDatos(req.body)
+            req.usuario.id, prepararDatos(req.body)
         );
 
         res.status(201).json(alumno);
@@ -67,6 +74,9 @@ export async function crear(req, res, next) {
 
 export async function actualizar(req, res, next) {
     try {
+        if (!validarId(Number(req.params.id))) {
+            return res.status(400).json({ error: "ID incorrecto" });
+        }
         if (!validarAlumno(req.body)) {
             return res.status(400).json({
                 error: "Datos incorrectos"
@@ -74,7 +84,7 @@ export async function actualizar(req, res, next) {
         }
 
         const alumno = await servicio.actualizarAlumno(
-            Number(req.params.id),
+            req.usuario.id, Number(req.params.id),
             prepararDatos(req.body)
         );
 
@@ -92,8 +102,11 @@ export async function actualizar(req, res, next) {
 
 export async function eliminar(req, res, next) {
     try {
+        if (!validarId(Number(req.params.id))) {
+            return res.status(400).json({ error: "ID incorrecto" });
+        }
         const eliminado = await servicio.eliminarAlumno(
-            Number(req.params.id)
+            req.usuario.id, Number(req.params.id)
         );
 
         if (!eliminado) {

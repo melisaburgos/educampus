@@ -27,7 +27,7 @@ function validarId(id) {
 }
 export async function listar(req, res, next) {
     try {
-        res.status(200).json(await servicio.obtenerProfesores());
+        res.status(200).json(await servicio.obtenerProfesores(req.usuario.id));
     } catch (error) {
         next(error);
     }
@@ -39,7 +39,7 @@ export async function obtener(req, res, next) {
         if (!validarId(id)) {
             return res.status(400).json({ error: "ID incorrecto"});
         }
-        const profesor = await servicio.obtenerProfesor(id);
+        const profesor = await servicio.obtenerProfesor(req.usuario.id, id);
 
         if (!profesor) {
             return res.status(404).json({
@@ -59,7 +59,7 @@ export async function obtener(req, res, next) {
                 });
             }
             const profesor = await servicio.crearProfesor(
-                prepararDatos(req.body)
+                req.usuario.id, prepararDatos(req.body)
             );
             res.status(201).json(profesor);
         } catch (error) {
@@ -81,11 +81,11 @@ export async function actualizar(req, res, next) {
  });
         }
         const profesor = await servicio.actualizarProfesor(
-            id,
+            req.usuario.id, id,
             prepararDatos(req.body)
         );
         if (!profesor) {
-            return req.status(404).json({
+            return res.status(404).json({
                 error: "Profesor no encontrado"
             });
         }
@@ -106,14 +106,18 @@ export async function eliminar(req, res, next) {
         if (!validarId(id)) {
             return res.status(400).json({ error: "ID incorrecto"});
         }
-        const eliminado = await servicio.eliminarProfesor(id);
+        const eliminado = await servicio.eliminarProfesor(req.usuario.id, id);
         if (!eliminado) {
-            return req.status(404).json({
+            return res.status(404).json({
                 error: "Profesor no encontrado"
             });
         }
 res.status(204).send();
         } catch (error) {
+            if (error.code === "23503") {
+                return res.status(409).json({ error: "El profesor tiene asignaturas asociadas" });
+            }
             next(error);
         }
     }
+

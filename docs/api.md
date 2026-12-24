@@ -36,7 +36,7 @@ Cada módulo permite consultar, crear, editar y eliminar registros mediante GET,
 | GET | `/auth/sesion` | Consultar sesión |
 | POST | `/auth/logout` | Cerrar sesión |
 
-Las rutas académicas requieren una sesión iniciada.
+Las rutas académicas requieren una sesión iniciada. Todas las cuentas pueden realizar los mismos CRUD exclusivamente sobre sus propios registros. El identificador del propietario se obtiene del servidor, no del cuerpo de la petición. Si un registro pertenece a otra cuenta, se responde 404. La API rechaza también las relaciones con alumnos, profesores o asignaturas de otra cuenta.
 
 Las contraseñas se almacenan mediante Argon2 y las sesiones se gestionan mediante Express Session y PostgreSQL.
 

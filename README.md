@@ -3,7 +3,7 @@
 
 Sistema de gestión académica fullstack desarrollado como parte de la Actividad 5 del Bootcamp de Corner Estudios.
 
-EduCampus permite gestionar alumnos, profesores, asignaturas, matrículas y eventos académicos desde una interfaz centralizada, con persistencia de datos y autenticación de usuarios.
+EduCampus permite gestionar alumnos, profesores, asignaturas, matrículas y eventos académicos desde una interfaz centralizada, con persistencia de datos, autenticación y un espacio académico independiente por cuenta.
 
 ## 🛠️ Tecnologías
 
@@ -49,6 +49,7 @@ EduCampus permite gestionar alumnos, profesores, asignaturas, matrículas y even
 - Registro, inicio y cierre de sesión.
 - Opción para mostrar y ocultar contraseñas.
 - Control de acceso mediante sesiones.
+- Cada usuario puede probar todos los CRUD con sus propios registros.
 - Mascota interactiva personalizada.
 
 ## 🤓 Einstein, la mascota de EduCampus
@@ -90,7 +91,7 @@ Se utilizan relaciones entre tablas y restricciones para evitar registros duplic
 - Persistencia de sesiones en PostgreSQL.
 - Protección de las rutas académicas mediante autenticación.
 
-La autenticación básica se encuentra comprobada en el entorno local. La revisión de permisos y configuración de seguridad para producción está pendiente.
+Todas las cuentas tienen las mismas funcionalidades. La API utiliza el identificador de la sesión para consultar y modificar exclusivamente los registros de esa cuenta. Las cuentas nuevas comienzan vacías y los datos existentes se conservan en su cuenta propietaria. La prueba con dos cuentas y la configuración de producción están pendientes de validación.
 
 ## 🌐 Despliegue
 
@@ -140,7 +141,7 @@ SESSION_SECRET=tu_clave_secreta
 FRONTEND_ORIGIN=http://localhost:5173
 ```
 
-La base de datos debe disponer previamente de las tablas correspondientes de EduCampus.
+La base de datos debe disponer previamente de las tablas correspondientes de EduCampus. Para actualizar una instalación existente, ejecuta [la migración de aislamiento](./backend/sql/aislamiento-usuarios.sql) en Neon antes de iniciar el backend. Consulta [la documentación de la base de datos](./docs/database.md).
 
 Iniciar el servidor:
 
@@ -202,7 +203,7 @@ El proyecto se desarrolla mediante metodología Agile y Kanban, utilizando ramas
 
 Desarrollo funcional completado en el entorno local, con persistencia de datos, autenticación básica y mascota interactiva.
 
-Pendiente de revisión final de seguridad, documentación del esquema SQL y actualización del despliegue en producción.
+Pendiente de comprobar el aislamiento con dos cuentas y actualizar el despliegue en producción.
 
 ## 👩‍💻 Autora
 

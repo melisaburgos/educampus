@@ -21,7 +21,7 @@ function prepararDatos(datos) {
         nombre: datos.nombre.trim(),
         codigo: datos.codigo.trim().toUpperCase(),
         estudios: datos.estudios,
-        profesor_id: datos.profesor_id ?? nuññ
+        profesor_id: datos.profesor_id ?? null
     };
 }
 
@@ -32,7 +32,7 @@ function gestionarError(error, res, next) {
         });
     }
     if (error.code === "23503") {
-        return res.tatus(400).json({
+        return res.status(400).json({
             error: "El profesor seleccionado no existe"
         });
     }
@@ -41,7 +41,7 @@ function gestionarError(error, res, next) {
     export async function listar(req, res, next) {
         try {
             res.status(200).json(
-                await servicio.obtenerAsignaturas()
+                await servicio.obtenerAsignaturas(req.usuario.id)
             );
         } catch (error) {
             next(error)
@@ -57,7 +57,7 @@ function gestionarError(error, res, next) {
                 error: "ID incorrecto"
             });
         }
-        const asignatura = await servicio.obtenerAsignatura(id);
+        const asignatura = await servicio.obtenerAsignatura(req.usuario.id, id);
 
         if (!asignatura) {
             return res.status(404).json({
@@ -79,8 +79,11 @@ function gestionarError(error, res, next) {
             }
 
             const asignatura = await servicio.crearAsignatura(
-                prepararDatos(req.body)
+                req.usuario.id, prepararDatos(req.body)
             );
+            if (!asignatura) {
+                return res.status(400).json({ error: "El profesor seleccionado no existe" });
+            }
             res.status(201).json(asignatura);
 
         } catch (error) {
@@ -98,7 +101,7 @@ function gestionarError(error, res, next) {
                 });
             }
             const asignatura = await servicio.actualizarAsignatura(
-                id,
+                req.usuario.id, id,
                 prepararDatos(req.body)
             );
             if (!asignatura) {
@@ -122,7 +125,7 @@ export async function eliminar(req, res, next) {
             });
         }
 
-        const eliminada = await servicio.eliminarAsignatura(id);
+        const eliminada = await servicio.eliminarAsignatura(req.usuario.id, id);
 
         if (!eliminada) {
             return res.status(404).json({

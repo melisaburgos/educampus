@@ -1,6 +1,8 @@
 import { obtenerUsuario } from "../services/auth.service.js";
 
 export async function requerirSesion(req, res, next) {
+    res.set("Cache-Control", "no-store");
+
     try {
         if (!req.session?.userId) {
             return res.status(401).json({
@@ -25,14 +27,4 @@ export async function requerirSesion(req, res, next) {
     } catch (error) {
         next(error);
     }
-}
-
-export function requerirAdministrador(req, res, next) {
-    if (req.usuario?.rol !== "admin") {
-        return res.status(403).json({
-            error: "No tienes permisos de administrador"
-        });
-    }
-
-    next();
 }

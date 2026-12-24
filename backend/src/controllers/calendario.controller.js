@@ -30,7 +30,7 @@ function validarId(id) {
 
 export async function listar(req, res, next) {
     try {
-        res.status(200).json(await servicio.obtenerEventos());
+        res.status(200).json(await servicio.obtenerEventos(req.usuario.id));
     } catch (error) {
         next(error);
     }
@@ -46,7 +46,7 @@ export async function obtener(req, res, next) {
             });
         }
 
-        const evento = await servicio.obtenerEvento(id);
+        const evento = await servicio.obtenerEvento(req.usuario.id, id);
 
         if (!evento) {
             return res.status(404).json({
@@ -69,7 +69,7 @@ export async function crear(req, res, next) {
         }
 
         const evento = await servicio.crearEvento(
-            prepararDatos(req.body)
+            req.usuario.id, prepararDatos(req.body)
         );
 
         res.status(201).json(evento);
@@ -89,7 +89,7 @@ export async function actualizar(req, res, next) {
         }
 
         const evento = await servicio.actualizarEvento(
-            id,
+            req.usuario.id, id,
             prepararDatos(req.body)
         );
 
@@ -115,7 +115,7 @@ export async function eliminar(req, res, next) {
             });
         }
 
-        const eliminado = await servicio.eliminarEvento(id);
+        const eliminado = await servicio.eliminarEvento(req.usuario.id, id);
 
         if (!eliminado) {
             return res.status(404).json({

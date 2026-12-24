@@ -55,7 +55,7 @@ function gestionarError(error, res, next) {
 export async function listar(req, res, next) {
     try {
         res.status(200).json(
-            await servicio.obtenerMatriculas()
+            await servicio.obtenerMatriculas(req.usuario.id)
         );
     } catch (error) {
         next(error);
@@ -72,7 +72,7 @@ export async function obtener(req, res, next) {
             });
         }
 
-        const matricula = await servicio.obtenerMatricula(id);
+        const matricula = await servicio.obtenerMatricula(req.usuario.id, id);
 
         if (!matricula) {
             return res.status(404).json({
@@ -96,9 +96,12 @@ export async function crear(req, res, next) {
         }
 
         const matricula = await servicio.crearMatricula(
-            prepararDatos(req.body)
+            req.usuario.id, prepararDatos(req.body)
         );
 
+        if (!matricula) {
+            return res.status(400).json({ error: "El alumno o la asignatura seleccionados no existen" });
+        }
         res.status(201).json(matricula);
 
     } catch (error) {
@@ -117,7 +120,7 @@ export async function actualizar(req, res, next) {
         }
 
         const matricula = await servicio.actualizarMatricula(
-            id,
+            req.usuario.id, id,
             prepararDatos(req.body)
         );
 
@@ -143,7 +146,7 @@ export async function eliminar(req, res, next) {
             });
         }
 
-        const eliminada = await servicio.eliminarMatricula(id);
+        const eliminada = await servicio.eliminarMatricula(req.usuario.id, id);
 
         if (!eliminada) {
             return res.status(404).json({

@@ -44,7 +44,7 @@ PostgreSQL, alojado en Neon, almacena los registros académicos, usuarios y sesi
 
 Se utilizan Argon2, Express Session y cookies de sesión. El acceso a las rutas académicas requiere autenticación.
 
-La diferenciación completa de permisos por roles queda como ampliación pendiente.
+Como prototipo, todas las cuentas registradas tienen las mismas operaciones CRUD en su espacio privado. Los servicios filtran por el usuario de la sesión y la base de datos comprueba que las relaciones pertenecen a la misma cuenta.
 
 ## Decisiones de diseño
 

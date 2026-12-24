@@ -66,7 +66,7 @@ function App() {
     }
 
     return (
-        <AlumnoProvider>
+        <AlumnoProvider key={usuario.id}>
             <ProfesorProvider>
                 <CalendarioProvider>
                     <AsignaturaProvider>
@@ -77,11 +77,6 @@ function App() {
                                 <Header
                                     title="EduCampus"
                                     userName={usuario.nombre}
-                                    role={
-                                        usuario.rol === "admin"
-                                            ? "administrador"
-                                            : "alumno"
-                                    }
                                 />
 
                                 <div className="flex flex-1 flex-col md:flex-row">
