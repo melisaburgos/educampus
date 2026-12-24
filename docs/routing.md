@@ -1,53 +1,32 @@
+
 # Rutas y navegación de EduCampus
 
-## 1. Introducción
+## Navegación
 
-Se utiliza React Router para navegar entre las
-diferentes páginas sin recargar la aplicación.
+La aplicación utiliza React Router para navegar entre páginas sin recargar completamente la aplicación.
 
-## 2. Estructura de rutas
+## Rutas implementadas
 
 | Ruta | Página |
 |---|---|
-| / | Inicio |
-| /alumnos | Gestión de alumnos |
-| /profesores | Profesores |
-| /matriculas | Matrículas |
-| /asignaturas | Asignaturas |
-| /calendario | Calendario académico |
-| * | Página 404 |
+| `/` | Panel de inicio |
+| `/alumnos` | Gestión de alumnos |
+| `/profesores` | Gestión de profesores |
+| `/asignaturas` | Gestión de asignaturas |
+| `/matriculas` | Gestión de matrículas |
+| `/calendario` | Calendario académico |
+| `/login` | Inicio de sesión |
+| `/registro` | Registro de usuarios |
+| `*` | Página 404 |
 
-## 3. Implementación
+## Protección de rutas
 
-- BrowserRouter: habilita la navegación.
-- Routes y Route: definen las rutas disponibles.
-- useNavigate: permite cambiar de página.
-- useLocation: identifica la ruta activa.
-- Link: permite navegar entre páginas.
+Los usuarios sin sesión iniciada son redirigidos al login.
 
-## 4. Página 404
+## Lazy Loading
 
-Cuando el usuario accede a una ruta inexistente,
-se muestra una página de error con un enlace
-para regresar al inicio.
+Se utiliza React.lazy y Suspense para cargar los módulos bajo demanda y optimizar la carga de la aplicación.
 
-## 5. Conclusión
+## Mascota
 
-La navegación permite organizar EduCampus en
-diferentes secciones, reutilizando la cabecera,
-el menú lateral y el pie de página.
-
-Las secciones de profesores, matrículas, asignaturas
-y calendario están preparadas para su desarrollo posterior.
-
-## 6. Lazy Loading
-
-Se ha implementado la carga diferida de componentes mediante
-React.lazy y Suspense para optimizar la carga inicial de EduCampus.
-
-La página de Inicio se carga directamente, mientras que los
-componentes Alumnos, Seccion y NotFound se cargan bajo demanda.
-
-Se ha comprobado su funcionamiento mediante la pestaña Network
-de las herramientas de desarrollo de Chrome, verificando que
-los componentes secundarios se descargan al acceder a ellos.
+Einstein acompaña al usuario durante la navegación y reacciona a los cambios de ruta.

@@ -1,45 +1,31 @@
+
 # Integración del frontend con la API REST
 
-## 1. Cliente API
+## Cliente API
 
-Se ha creado `frontend/src/api/client.ts` utilizando fetch,
-TypeScript y funciones asíncronas.
+El archivo `frontend/src/api/client.ts` centraliza las peticiones HTTP al backend mediante Fetch API y async/await.
 
-## 2. Configuración
+## Configuración
 
-La URL del backend se configura mediante la variable de entorno
-`VITE_API_URL` en el archivo `.env.local` durante el desarrollo.
-En Vercel se configura con `https://educampus-virid.vercel.app/api/v1`.
+La URL del backend se configura mediante la variable de entorno `VITE_API_URL`.
 
-## 3. Operaciones implementadas
+Las peticiones utilizan `credentials: "include"` para gestionar las cookies de sesión.
 
-- GET: consultar los alumnos.
-- POST: registrar nuevos alumnos.
-- PUT: modificar alumnos.
-- DELETE: eliminar alumnos.
+## Operaciones implementadas
 
-El cliente comprueba los códigos HTTP y, ante una respuesta 204,
-no intenta interpretar un cuerpo JSON inexistente.
+- Consulta, creación, edición y eliminación de registros.
+- Registro e inicio de sesión.
+- Consulta y cierre de sesión.
+- Comunicación con PostgreSQL a través del backend.
 
-## 4. Gestión del estado
+## Gestión de errores
 
-Se utiliza Context API para compartir los datos obtenidos
-del backend entre los componentes de React.
+El cliente comprueba las respuestas HTTP y comunica los errores a los componentes para mostrar mensajes al usuario.
 
-## 5. Gestión de errores
+## Integración con Einstein
 
-- Indicador de carga.
-- Mensaje de registro correcto.
-- Mensajes de error.
-- Botón para reintentar la conexión.
+Después de una operación de creación, edición o eliminación correcta, el cliente emite el evento `educampus:celebrar`, que activa la animación de la mascota.
 
-## 6. Pruebas realizadas
+## Persistencia
 
-- Consulta, registro, edición y eliminación de alumnos.
-- Recarga de datos desde la API mientras el servidor conserva su memoria.
-- Detección de errores de conexión.
-- Compilación y ESLint sin errores.
-
-Actualmente los datos se almacenan en la memoria del servidor.
-Los datos pueden perderse al reiniciar el servidor o cambiar de instancia en Vercel.
-La persistencia mediante una base de datos se incorporará posteriormente.
+Los datos se recuperan desde la API REST y se almacenan de forma persistente en Neon, sin utilizar LocalStorage.

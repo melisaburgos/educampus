@@ -1,91 +1,62 @@
+
 # Backend y API REST de EduCampus
 
-## 1. Introducción
+## Arquitectura
 
-El backend se ha desarrollado con Node.js y Express.
-Permite gestionar los datos de los alumnos mediante
-peticiones HTTP y respuestas en formato JSON.
-
-## 2. Arquitectura por capas
+El backend utiliza Node.js, Express y PostgreSQL alojado en Neon.
 
 | Capa | Responsabilidad |
 |---|---|
 | Routes | Define los endpoints. |
-| Controllers | Valida datos y gestiona las respuestas HTTP. |
-| Services | Gestiona la lógica de negocio. |
-| Middlewares | Centraliza el tratamiento de errores. |
+| Controllers | Valida las peticiones y gestiona las respuestas. |
+| Services | Ejecuta la lógica de negocio y consultas SQL. |
+| Middlewares | Controla la autenticación y los errores. |
+| Config | Configura la conexión a la base de datos. |
 
-## 3. Ejecución del servidor
-
-Desde la carpeta backend:
-
-```bash
-npm install
-npm run dev
-```
+## API REST
 
 URL base local: `http://localhost:3000/api/v1`
 
-URL base en producción: `https://educampus-virid.vercel.app/api/v1`
+| Recurso | Endpoint |
+|---|---|
+| Alumnos | `/alumnos` |
+| Profesores | `/profesores` |
+| Asignaturas | `/asignaturas` |
+| Matrículas | `/matriculas` |
+| Calendario | `/calendario` |
 
-## 4. Endpoints
+Cada módulo permite consultar, crear, editar y eliminar registros mediante GET, POST, PUT y DELETE.
 
-| Método | Endpoint | Función | HTTP |
-|---|---|---|---|
-| GET | /health | Comprobar servidor | 200 |
-| GET | /alumnos | Listar alumnos | 200 |
-| GET | /alumnos/:id | Consultar alumno | 200 |
-| POST | /alumnos | Registrar alumno | 201 |
-| PUT | /alumnos/:id | Actualizar alumno | 200 |
-| DELETE | /alumnos/:id | Eliminar alumno | 204 |
+## Autenticación
 
-## 5. Ejemplo de petición y respuesta
+| Método | Endpoint | Función |
+|---|---|---|
+| POST | `/auth/registro` | Registrar usuario |
+| POST | `/auth/login` | Iniciar sesión |
+| GET | `/auth/sesion` | Consultar sesión |
+| POST | `/auth/logout` | Cerrar sesión |
 
-POST /api/v1/alumnos
+Las rutas académicas requieren una sesión iniciada.
 
-Petición:
+Las contraseñas se almacenan mediante Argon2 y las sesiones se gestionan mediante Express Session y PostgreSQL.
 
-```json
-{
-    "nombre": "Ana",
-    "apellidos": "Pérez",
-    "estudios": "DAM",
-    "estado": "alta"
-}
-```
-
-Respuesta HTTP 201:
-
-```json
-{
-    "nombre": "Ana",
-    "apellidos": "Pérez",
-    "estudios": "DAM",
-    "estado": "alta",
-    "id": 4
-}
-```
-
-## 6. Gestión de errores
+## Códigos HTTP
 
 | Código | Significado |
 |---|---|
-| 400 | Datos incorrectos. |
-| 404 | Recurso no encontrado. |
-| 500 | Error interno del servidor. |
+| 200 | Operación correcta |
+| 201 | Recurso creado |
+| 204 | Operación correcta sin contenido |
+| 400 | Datos incorrectos |
+| 401 | Sesión requerida o credenciales incorrectas |
+| 404 | Recurso no encontrado |
+| 409 | Conflicto de datos |
+| 500 | Error interno del servidor |
 
-## 7. Pruebas realizadas
+## Persistencia
 
-Se han comprobado mediante curl las operaciones CRUD,
-la validación de datos y la gestión de errores.
+Los datos se almacenan de forma persistente en Neon, conservándose después de recargar la aplicación o reiniciar el servidor.
 
-El error 500 se ha comprobado mediante una simulación
-controlada, retirada posteriormente del código.
+## Pruebas
 
-## 8. Persistencia
-
-Actualmente los datos ficticios se almacenan en memoria.
-La base de datos y los controles de acceso se incorporarán
-posteriormente.
-
-El frontend ya consume esta API mediante el cliente descrito en [api-client.md](./api-client.md).
+Se han comprobado las operaciones CRUD, las validaciones, la persistencia y la autenticación básica en el entorno local.

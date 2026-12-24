@@ -1,61 +1,45 @@
-let alumnos = [
-    {
-        id: 1,
-        nombre: 'Laura',
-        apellidos: 'García Pérez',
-        estudios: 'DAM',
-        estado: 'alta'
-    },
-    {
-        id: 2,
-        nombre: 'Daniel',
-        apellidos: 'López Martín',
-        estudios: 'DAW',
-        estado: 'alta'
-    },
-    {
-        id: 3,
-        nombre: 'Marta',
-        apellidos: 'Ruiz García',
-        estudios: 'DAM',
-        estado: 'baja'
-    }
-]
+import { pool } from "../config/db.js";
 
-let siguienteId = 4
-
-export function obtenerAlumnos() {
-    return alumnos
+export async function obtenerAlumnos() {
+    const resultado = await pool.query(
+        "SELECT * FROM alumnos ORDER BY id"
+    );
+    return resultado.rows;
 }
 
-export function obtenerAlumno(id) {
-    return alumnos.find(alumno => alumno.id === id)
+export async function obtenerAlumno(id) {
+    const resultado = await pool.query(
+        "SELECT * FROM alumnos WHERE id = $1",
+        [id]
+    );
+    return resultado.rows[0];
 }
 
-export function crearAlumno(datos) {
-    const alumno = {
-        ...datos,
-        id: siguienteId++
-    }
-
-    alumnos.push(alumno)
-    return alumno
+export async function crearAlumno(datos) {
+    const resultado = await pool.query(
+        `INSERT INTO alumnos (nombre, apellidos, estudios, estado)
+         VALUES ($1, $2, $3, $4)
+         RETURNING *`,
+        [datos.nombre, datos.apellidos, datos.estudios, datos.estado]
+    );
+    return resultado.rows[0];
 }
 
-export function actualizarAlumno(id, datos) {
-    const alumno = obtenerAlumno(id)
-
-    if (!alumno) return null
-
-    Object.assign(alumno, datos)
-    return alumno
+export async function actualizarAlumno(id, datos) {
+    const resultado = await pool.query(
+        `UPDATE alumnos
+         SET nombre = $1, apellidos = $2, estudios = $3, estado = $4
+         WHERE id = $5
+         RETURNING *`,
+        [datos.nombre, datos.apellidos, datos.estudios, datos.estado, id]
+    );
+    return resultado.rows[0];
 }
 
-export function eliminarAlumno(id) {
-    const alumno = obtenerAlumno(id)
-
-    if (!alumno) return false
-
-    alumnos = alumnos.filter(alumno => alumno.id !== id)
-    return true
+export async function eliminarAlumno(id) {
+    const resultado = await pool.query(
+        "DELETE FROM alumnos WHERE id = $1",
+        [id]
+    );
+    return resultado.rowCount > 0;
 }

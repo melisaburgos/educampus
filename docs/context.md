@@ -1,33 +1,30 @@
+
 # Context API en EduCampus
 
-## 1. Introducción
+## Introducción
 
-Context API permite compartir información entre distintos
-componentes sin tener que transmitirla mediante props
-de forma repetitiva.
+Context API permite compartir el estado de la aplicación entre diferentes componentes sin pasar propiedades innecesariamente.
 
-## 2. Implementación
+## Contextos implementados
 
-| Archivo | Función |
+| Contexto | Responsabilidad |
 |---|---|
-| AlumnoContextValue.ts | Define el contexto y sus tipos. |
-| AlumnoContext.tsx | Gestiona el estado global mediante el Provider, carga datos de la API y actualiza el estado tras las operaciones CRUD. |
-| useAlumnos.ts | Facilita el acceso al contexto. |
-| Alumnos.tsx | Consume el contexto y permite registrar, modificar y eliminar alumnos. |
-| AlumnoStats.tsx | Muestra el número total de alumnos. |
-| main.tsx | Incorpora el Provider a la aplicación. |
+| AlumnoContext | Gestión de alumnos. |
+| ProfesorContext | Gestión de profesores. |
+| AsignaturaContext | Gestión de asignaturas. |
+| MatriculaContext | Gestión de matrículas. |
+| CalendarioContext | Gestión de eventos académicos. |
+| AuthContext | Registro, autenticación y sesión del usuario. |
 
-## 3. Utilidad de Context API
+## Funcionamiento
 
-Permite compartir los datos de los alumnos entre
-diferentes componentes y mantener la información
-sincronizada durante el uso de la aplicación.
+Los contextos gestionan los datos recuperados desde la API REST, los estados de carga y los errores.
 
-Es especialmente útil para compartir datos de usuarios,
-preferencias, sesiones y otros estados globales.
+Los componentes acceden a ellos mediante hooks personalizados.
 
-## 4. Conclusión
+## Ventajas
 
-Context API facilita la organización del código,
-reduce su repetición y permite mantener actualizados
-los componentes que consumen el mismo estado global.
+- Centralización del estado.
+- Reutilización de la lógica.
+- Actualización dinámica de la interfaz.
+- Mejor organización y mantenimiento del código.

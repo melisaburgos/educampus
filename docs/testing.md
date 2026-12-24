@@ -1,42 +1,36 @@
-# Pruebas y mejoras de EduCampus
 
-## 1. Pruebas funcionales
+# Pruebas y validación de EduCampus
+
+## Pruebas funcionales en local
 
 | Prueba | Resultado |
 |---|---|
-| Navegación entre páginas | Correcto |
-| Registro de alumnos | Correcto |
-| Modificación de alumnos | Correcto |
-| Eliminación de alumnos | Correcto |
+| CRUD de alumnos | Correcto |
+| CRUD de profesores | Correcto |
+| CRUD de asignaturas | Correcto |
+| CRUD de matrículas | Correcto |
+| Gestión del calendario | Correcto |
 | Validación de formularios | Correcto |
-| Cancelación de formularios | Correcto |
-| Búsqueda y filtrado | Correcto |
-| Búsqueda sin tildes | Correcto |
-| Actualización del contador | Correcto |
-| Recarga de datos desde la API | Correcto |
-| Página 404 | Correcto |
-| Gestión de errores de conexión | Correcto |
-| Comunicación con la API en producción | Correcto |
-| Funcionamiento sin servidores locales | Correcto |
+| Control de matrículas duplicadas | Correcto |
+| Persistencia en Neon | Correcto |
+| Estadísticas del panel de inicio | Correcto |
+| Registro e inicio de sesión | Correcto |
+| Cierre de sesión | Correcto |
+| Mostrar y ocultar contraseña | Correcto |
+| Protección de la API sin sesión | Correcto |
+| Animaciones de Einstein | Correcto |
 
-## 2. Diseño responsive
+## Validación del código
 
-Se ha comprobado la adaptación de la interfaz a dispositivos
-móviles, tabletas y ordenadores.
+```bash
+npm --prefix frontend run build
+npm --prefix frontend run lint
+```
 
-## 3. Revisión de consola
+Ambos comandos finalizaron sin errores.
 
-No se han detectado errores durante el funcionamiento normal
-de la aplicación.
+## Conclusión
 
-## 4. Corrección de errores
+Las pruebas manuales realizadas confirman el funcionamiento de las funcionalidades desarrolladas en el entorno local.
 
-Durante el desarrollo se corrigieron problemas de importación,
-distribución del pie de página y conexión con la API.
-
-En esta revisión no se han detectado nuevos errores.
-
-## 5. Conclusión
-
-Las funcionalidades implementadas superan las pruebas
-manuales realizadas. Las comprobaciones de producción corresponden a las pruebas realizadas durante el despliegue. La recarga no garantiza persistencia definitiva, ya que el backend almacena los datos en memoria.
+Queda pendiente la validación de la nueva versión en producción.
