@@ -1,2 +1,7 @@
 node_modules/
 .env
+
+# Variables de entorno privadas
+.env
+.env.*
+!.env.example
