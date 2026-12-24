@@ -16,7 +16,9 @@ import type {
     DatosLogin
 } from "../types/Usuario";
 
-const API_URL = import.meta.env.VITE_API_URL
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV
+  ? 'http://localhost:3000/api/v1'
+  : '/api/v1')
 
 async function solicitar<T>(
   ruta: string,

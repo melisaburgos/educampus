@@ -117,7 +117,7 @@ export function logout(req, res, next) {
             path: "/",
             httpOnly: true,
             sameSite: "lax",
-            secure: process.env.NODE_ENV === "production"
+            secure: process.env.NODE_ENV === "production" || process.env.VERCEL === "1"
         });
 
         res.status(204).send();

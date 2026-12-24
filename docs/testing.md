@@ -33,7 +33,9 @@ Ambos comandos finalizaron sin errores.
 
 `npm --prefix backend test` comprueba los controladores y las consultas con un pool simulado, sin conectarse a Neon.
 
-## Aislamiento por cuenta (pendiente de comprobar en Neon)
+## Aislamiento por cuenta
+
+Se ha comprobado manualmente en local con dos cuentas: cada una conserva sus propios registros y puede utilizar los CRUD. Las siguientes son comprobaciones adicionales de la API:
 
 1. Iniciar sesión con dos cuentas distintas, una en incógnito.
 2. Crear un registro en cada módulo con la primera cuenta.
@@ -43,6 +45,10 @@ Ambos comandos finalizaron sin errores.
 6. Intentar crear una matrícula o asignatura con IDs relacionados ajenos: debe rechazarse.
 7. Crear el mismo código de asignatura o correo de profesor en ambas cuentas: debe permitirse; dentro de una cuenta debe rechazarse el duplicado.
 8. Cerrar y abrir sesión: deben recuperarse los registros de la cuenta correspondiente.
+
+## Protección del origen
+
+Las pruebas automáticas verifican que las peticiones de modificación solo se aceptan desde el origen configurado.
 
 ## Conclusión
 

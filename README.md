@@ -87,18 +87,19 @@ Se utilizan relaciones entre tablas y restricciones para evitar registros duplic
 - Registro de usuarios.
 - Hash de contraseñas mediante Argon2.
 - Inicio y cierre de sesión.
-- Cookies HttpOnly.
+- Cookies HttpOnly y Secure en producción.
+- Validación del origen en las operaciones de modificación.
 - Persistencia de sesiones en PostgreSQL.
 - Protección de las rutas académicas mediante autenticación.
 
-Todas las cuentas tienen las mismas funcionalidades. La API utiliza el identificador de la sesión para consultar y modificar exclusivamente los registros de esa cuenta. Las cuentas nuevas comienzan vacías y los datos existentes se conservan en su cuenta propietaria. La prueba con dos cuentas y la configuración de producción están pendientes de validación.
+Todas las cuentas tienen las mismas funcionalidades. La API utiliza el identificador de la sesión para consultar y modificar exclusivamente los registros de esa cuenta. Las cuentas nuevas comienzan vacías y los datos existentes se conservan en su cuenta propietaria. El aislamiento se ha comprobado manualmente en local con dos cuentas. La validación de producción está pendiente.
 
 ## 🌐 Despliegue
 
 - **Frontend:** [EduCampus](https://educampus-frontend.vercel.app)
 - **Backend:** https://educampus-virid.vercel.app
 
-La actualización del despliegue con las nuevas funcionalidades está pendiente de las comprobaciones finales.
+La actualización del despliegue está pendiente de validación. Véase [la configuración de Vercel](./docs/deployment.md).
 
 ## 📡 API REST
 
@@ -187,6 +188,7 @@ Acceder a http://localhost:5173.
 - Compilación del frontend y revisión con ESLint.
 
 ```bash
+npm --prefix backend test
 npm --prefix frontend run build
 npm --prefix frontend run lint
 ```
@@ -203,7 +205,7 @@ El proyecto se desarrolla mediante metodología Agile y Kanban, utilizando ramas
 
 Desarrollo funcional completado en el entorno local, con persistencia de datos, autenticación básica y mascota interactiva.
 
-Pendiente de comprobar el aislamiento con dos cuentas y actualizar el despliegue en producción.
+Aislamiento comprobado en local. Pendiente de actualizar y validar el despliegue en producción.
 
 ## 👩‍💻 Autora
 

@@ -38,7 +38,7 @@ Cada módulo permite consultar, crear, editar y eliminar registros mediante GET,
 
 Las rutas académicas requieren una sesión iniciada. Todas las cuentas pueden realizar los mismos CRUD exclusivamente sobre sus propios registros. El identificador del propietario se obtiene del servidor, no del cuerpo de la petición. Si un registro pertenece a otra cuenta, se responde 404. La API rechaza también las relaciones con alumnos, profesores o asignaturas de otra cuenta.
 
-Las contraseñas se almacenan mediante Argon2 y las sesiones se gestionan mediante Express Session y PostgreSQL.
+Las contraseñas se almacenan mediante Argon2 y las sesiones se gestionan mediante Express Session y PostgreSQL. Las peticiones que modifican datos requieren la cabecera Origin del frontend configurado.
 
 ## Códigos HTTP
 
@@ -49,6 +49,7 @@ Las contraseñas se almacenan mediante Argon2 y las sesiones se gestionan median
 | 204 | Operación correcta sin contenido |
 | 400 | Datos incorrectos |
 | 401 | Sesión requerida o credenciales incorrectas |
+| 403 | Origen de la petición no permitido |
 | 404 | Recurso no encontrado |
 | 409 | Conflicto de datos |
 | 500 | Error interno del servidor |
