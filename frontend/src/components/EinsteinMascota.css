@@ -1,0 +1,62 @@
+.einstein {
+  position: fixed;
+  right: 24px;
+  bottom: 76px;
+  width: 150px;
+  height: 150px;
+  background-image: url('/einstein.png');
+  background-size: 300% 200%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 20;
+  animation: respirar 3s ease-in-out infinite;
+}
+
+.einstein--normal {
+  background-position: 0% 0%;
+}
+
+.einstein--derecha {
+  background-position: 50% 0%;
+}
+
+.einstein--izquierda {
+  background-position: 100% 0%;
+}
+
+.einstein--pensando {
+  background-position: 0% 100%;
+}
+
+.einstein--privado {
+  background-position: 50% 100%;
+}
+
+.einstein--celebrando {
+  background-position: 100% 100%;
+}
+
+@keyframes respirar {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (max-width: 640px) {
+  .einstein {
+    width: 90px;
+    height: 90px;
+    right: 10px;
+    bottom: 65px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .einstein {
+    animation: none;
+  }
+}

@@ -1,58 +1,32 @@
+
 # Reflexión final de EduCampus
 
-## Aprendizaje durante el proyecto
+## Aprendizaje
 
-Durante el desarrollo de EduCampus he aprendido a crear una aplicación
-fullstack, separando las responsabilidades del frontend y del backend.
+Durante el desarrollo de EduCampus he adquirido conocimientos sobre React, TypeScript, Node.js, Express y PostgreSQL.
 
-He trabajado con React, TypeScript, Vite, Tailwind CSS, Node.js y Express,
-comprendiendo la importancia de los componentes reutilizables, el tipado
-de datos, los hooks y la gestión del estado mediante Context API.
-
-También he aprendido a conectar el frontend con una API REST mediante
-peticiones asíncronas utilizando fetch y los métodos HTTP GET, POST,
-PUT y DELETE.
+He aprendido a integrar el frontend con el backend, gestionar datos persistentes e implementar un sistema de autenticación.
 
 ## Dificultades y soluciones
 
-Durante el desarrollo encontré problemas relacionados con las importaciones,
-el tipado de TypeScript, la gestión de errores y la integración del frontend
-con el backend.
+Las principales dificultades estuvieron relacionadas con las consultas SQL, la comunicación con la API y la gestión de errores.
 
-Aprendí a interpretar los mensajes de error, comprobar los códigos HTTP,
-utilizar la consola del navegador y realizar pruebas desde la terminal.
-
-Otra dificultad fue el despliegue en Vercel, donde tuve que configurar
-los permisos de GitHub, las variables de entorno y las rutas de navegación.
+Mediante pruebas y depuración del código he conseguido identificar y corregir las incidencias.
 
 ## Uso de inteligencia artificial
 
-He utilizado ChatGPT como herramienta de apoyo y aprendizaje para resolver
-dudas, comprender conceptos, identificar errores, revisar código y mejorar
-la documentación técnica.
-
-A medida que avanzaba el proyecto, he adquirido mayor autonomía para
-realizar tareas, utilizar Git, gestionar ramas, crear Pull Requests
-e identificar problemas por mi cuenta.
+He utilizado inteligencia artificial como herramienta de apoyo para el aprendizaje, la resolución de errores y la creación de Einstein, la mascota interactiva de EduCampus.
 
 ## Organización del trabajo
 
-La utilización de Kanban, Trello, GitHub Issues y GitHub Projects me ha
-permitido organizar las actividades, controlar el progreso y mantener
-un desarrollo estructurado.
+He utilizado GitHub, Trello y Kanban para organizar las tareas, gestionar ramas y realizar el seguimiento del proyecto.
 
 ## Mejoras futuras
 
-- Integrar una base de datos para garantizar la persistencia.
-- Implementar autenticación y control de permisos.
-- Desarrollar las secciones pendientes de la aplicación.
-- Incorporar pruebas automatizadas.
+- Ampliar los permisos según el rol del usuario.
+- Incorporar nuevas funcionalidades académicas.
+- Automatizar las pruebas.
 
-## Conclusión personal
+## Conclusión
 
-Este proyecto me ha permitido consolidar conocimientos adquiridos durante
-mi formación y comprender mejor el funcionamiento de una aplicación
-fullstack desde su planificación hasta su despliegue en producción.
-
-Considero que he mejorado especialmente mi capacidad para resolver errores,
-organizar el código y trabajar de manera más autónoma y ordenada.
+Este proyecto me ha permitido mejorar mis habilidades como desarrolladora fullstack, ganar autonomía y comprender mejor las diferentes fases del desarrollo de software.
