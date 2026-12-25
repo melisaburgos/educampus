@@ -26,7 +26,7 @@ function prepararDatos(datos) {
 
 export async function listar(req, res, next) {
     try {
-        const alumnos = await servicio.obtenerAlumnos(req.usuario.id);
+        const alumnos = await servicio.consultarAlumnosPorRol(req.usuario);
         res.status(200).json(alumnos);
     } catch (error) {
         next(error);
@@ -38,8 +38,8 @@ export async function obtener(req, res, next) {
         if (!validarId(Number(req.params.id))) {
             return res.status(400).json({ error: "ID incorrecto" });
         }
-        const alumno = await servicio.obtenerAlumno(
-            req.usuario.id, Number(req.params.id)
+        const [alumno] = await servicio.consultarAlumnosPorRol(
+            req.usuario, Number(req.params.id)
         );
 
         if (!alumno) {
