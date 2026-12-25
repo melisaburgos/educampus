@@ -9,7 +9,7 @@ export async function registrarUsuario(datos) {
     const resultado = await pool.query(`
         INSERT INTO usuarios (nombre, email, password_hash, rol)
         VALUES ($1, $2, $3, 'alumno')
-        RETURNING id, nombre, email
+        RETURNING id, nombre, email, rol
     `, [nombre.trim(), email.trim().toLowerCase(), passwordHash]);
 
     return resultado.rows[0];
@@ -17,7 +17,7 @@ export async function registrarUsuario(datos) {
 
 export async function autenticarUsuario(email, password) {
     const resultado = await pool.query(`
-        SELECT id, nombre, email, password_hash
+        SELECT id, nombre, email, rol, password_hash
         FROM usuarios
         WHERE email = $1
     `, [email.trim().toLowerCase()]);
@@ -41,13 +41,14 @@ export async function autenticarUsuario(email, password) {
     return {
         id: usuario.id,
         nombre: usuario.nombre,
-        email: usuario.email
+        email: usuario.email,
+        rol: usuario.rol
     };
 }
 
 export async function obtenerUsuario(id) {
     const resultado = await pool.query(`
-        SELECT id, nombre, email
+        SELECT id, nombre, email, rol
         FROM usuarios
         WHERE id = $1
     `, [id]);
