@@ -11,7 +11,7 @@ import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import authRoutes from "./routes/auth.routes.js";
 import { pool } from "./config/db.js";
-import { requerirSesion } from "./middlewares/auth.middleware.js";
+import { requerirSesion, requerirRol } from "./middlewares/auth.middleware.js";
 import { protegerOrigen } from "./middlewares/origen.middleware.js";
 import { cabecerasSeguridad } from "./middlewares/seguridad.middleware.js";
 
@@ -68,12 +68,19 @@ app.use(session({
         maxAge: 8 * 60 * 60 * 1000
     }
 }));
-// Todas las cuentas tienen los mismos CRUD; los servicios limitan los datos por usuario.
-app.use("/api/v1/alumnos", requerirSesion, alumnoRoutes);
-app.use("/api/v1/profesores", requerirSesion, profesorRoutes);
-app.use("/api/v1/calendario", requerirSesion, calendarioRoutes);
-app.use("/api/v1/asignaturas", requerirSesion, asignaturaRoutes);
-app.use("/api/v1/matriculas", requerirSesion, matriculaRoutes);
+// Protección provisional: solo administradores pueden modificar datos académicos.
+// Las lecturas mantienen el aislamiento existente hasta implementar los filtros por rol.
+function protegerEscritura(req, res, next) {
+    if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+        return requerirRol("admin", "profesor", "alumno")(req, res, next);
+    }
+    return requerirRol("admin")(req, res, next);
+}
+app.use("/api/v1/alumnos", requerirSesion, protegerEscritura, alumnoRoutes);
+app.use("/api/v1/profesores", requerirSesion, protegerEscritura, profesorRoutes);
+app.use("/api/v1/calendario", requerirSesion, protegerEscritura, calendarioRoutes);
+app.use("/api/v1/asignaturas", requerirSesion, protegerEscritura, asignaturaRoutes);
+app.use("/api/v1/matriculas", requerirSesion, protegerEscritura, matriculaRoutes);
 app.use("/api/v1/auth", authRoutes);
 
 app.get('/api/v1/health', (req, res) => {
