@@ -83,3 +83,22 @@ export async function eliminarMatricula(usuarioId, id) {
     );
     return resultado.rowCount > 0;
 }
+
+export async function consultarMatriculasPorRol(usuario, id = null) {
+    const filtros = {
+    "admin": "m.usuario_id = $1",
+    "alumno": "a.cuenta_id = $1",
+    "profesor": "EXISTS (SELECT 1 FROM profesores p WHERE p.id = s.profesor_id AND p.usuario_id = s.usuario_id AND p.cuenta_id = $1)"
+};
+    if (!Object.hasOwn(filtros, usuario.rol)) return [];
+    const parametros = [usuario.id];
+    const filtroId = id === null ? "" : " AND m.id = $2";
+    if (id !== null) parametros.push(id);
+    const resultado = await pool.query(`
+        SELECT ${campos} FROM matriculas m
+        ${relaciones}
+        WHERE ${filtros[usuario.rol]}${filtroId}
+        ORDER BY m.id
+    `, parametros);
+    return resultado.rows;
+}
