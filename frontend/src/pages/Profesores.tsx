@@ -1,3 +1,4 @@
+import { useAuth } from "../hooks/useAuth";
 import { useState, useMemo, useEffect } from "react";
 import Button from "../components/Button";
 import DataTable from "../components/DataTable";
@@ -15,6 +16,8 @@ const normalizar = (texto: string) =>
         .toLowerCase();
 
 export default function Profesores() {
+    const { usuario } = useAuth();
+    const puedeEditar = usuario?.rol === "admin";
     const [busqueda, setBusqueda] = useState("");
     const [modalAbierto, setModalAbierto] = useState(false);
     const [mensaje, setMensaje] = useState<{ texto: string } | null>(null);
@@ -96,7 +99,7 @@ export default function Profesores() {
     return (
         <>
             <h2 className="text-2xl font-bold text-white mb-4">
-                Gestión de profesores
+                {usuario?.rol === "profesor" ? "Mi perfil" : usuario?.rol === "alumno" ? "Mis profesores" : "Gestión de profesores"}
             </h2>
 
             {mensaje && (
@@ -109,11 +112,11 @@ export default function Profesores() {
             )}
 
             <div className="bg-white rounded-lg p-4 mb-4">
-                <div className="mb-4">
+                {puedeEditar && (<div className="mb-4">
                     <Button onClick={() => setModalAbierto(true)}>
                         Nuevo profesor
                     </Button>
-                </div>
+                </div>)}
 
                 <SearchBar
                     value={busqueda}
@@ -170,9 +173,9 @@ export default function Profesores() {
                                 <StatusBadge status={profesor.estado} />
                             )
                         },
-                        {
+                        ...(puedeEditar ? [{
                             header: "Acciones",
-                            render: (profesor) => (
+                            render: (profesor: Profesor) => (
                                 <div className="flex gap-2">
                                     <Button
                                         onClick={() => abrirEdicion(profesor)}
@@ -190,13 +193,13 @@ export default function Profesores() {
                                     </Button>
                                 </div>
                             )
-                        }
+                        }] : [])
                     ]}
                 />
             )}
 
             <Modal
-                isOpen={modalAbierto}
+                isOpen={puedeEditar && modalAbierto}
                 title={
                     profesorSeleccionado
                         ? "Editar profesor"
@@ -204,7 +207,7 @@ export default function Profesores() {
                 }
                 onClose={cerrarModal}
             >
-                {modalAbierto && (
+                {puedeEditar && modalAbierto && (
                     <ProfesorForm
                         profesor={profesorSeleccionado ?? undefined}
                         onSave={registrarProfesor}
