@@ -44,3 +44,28 @@ export async function eliminarAlumno(usuarioId, id) {
     );
     return resultado.rowCount > 0;
 }
+
+ // Lecturas académicas según la cuenta autenticada y el espacio propietario.
+export async function consultarAlumnosPorRol(usuario, id = null) {
+    const filtros = {
+        admin: "a.usuario_id = $1",
+        alumno: "a.cuenta_id = $1",
+        profesor: `EXISTS (
+            SELECT 1 FROM matriculas m
+            JOIN asignaturas s ON s.id = m.asignatura_id AND s.usuario_id = m.usuario_id
+            JOIN profesores p ON p.id = s.profesor_id AND p.usuario_id = s.usuario_id
+            WHERE m.alumno_id = a.id AND m.usuario_id = a.usuario_id
+            AND p.cuenta_id = $1
+        )`
+    };
+    if (!Object.hasOwn(filtros, usuario.rol)) return [];
+    const parametros = [usuario.id];
+    const filtroId = id === null ? "" : " AND a.id = $2";
+    if (id !== null) parametros.push(id);
+    const resultado = await pool.query(
+        `SELECT a.id, a.nombre, a.apellidos, a.estudios, a.estado
+          FROM alumnos a WHERE ${filtros[usuario.rol]}${filtroId} ORDER BY a.id`,
+        parametros
+    );
+    return resultado.rows;
+}
