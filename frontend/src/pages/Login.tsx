@@ -1,12 +1,18 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import type { RolUsuario } from "../types/Usuario";
 import { useAuth } from "../hooks/useAuth";
 import PasswordInput from "../components/PasswordInput";
 
 export default function Login() {
     const { login } = useAuth();
     const navigate = useNavigate();
+    const [params] = useSearchParams();
+    const valor = params.get("rol");
+    const rol: RolUsuario | undefined = valor === "admin" || valor === "profesor" || valor === "alumno" ? valor : undefined;
+    const titulo = rol === "admin" ? "Administrador" : rol === "profesor" ? "Profesor" : rol === "alumno" ? "Alumno" : "";
     const location = useLocation();
 
     const [email, setEmail] = useState("");
@@ -23,7 +29,7 @@ export default function Login() {
         setGuardando(true);
 
         try {
-            await login({ email, password });
+            await login({ email, password, rol });
             navigate("/", { replace: true });
 
         } catch (error) {
@@ -48,7 +54,7 @@ export default function Login() {
                 </h1>
 
                 <h2 className="text-xl font-semibold text-slate-800 text-center mb-6">
-                    Iniciar sesión
+                    Iniciar sesión {titulo && "· " + titulo}
                 </h2>
 
                 {location.state?.registrado && (
@@ -63,6 +69,7 @@ export default function Login() {
                     </p>
                 )}
 
+                <Link to="/" className="block text-center text-blue-600 mb-4">← Elegir perfil</Link>
                 <form onSubmit={handleSubmit} className="space-y-4">
 
                     <div>
@@ -110,7 +117,7 @@ export default function Login() {
                 <p className="text-center text-slate-600 mt-6">
                     ¿No tienes cuenta?{" "}
                     <Link
-                        to="/registro"
+                        to={"/registro" + (rol ? "?rol=" + rol : "")}
                         className="text-blue-600 font-semibold hover:underline"
                     >
                         Regístrate
