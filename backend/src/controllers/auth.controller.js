@@ -8,9 +8,10 @@ function validarEmail(email) {
 
 export async function registrar(req, res, next) {
     try {
-        const { nombre, email, password } = req.body ?? {};
+        const { nombre, email, password, rol = 'alumno' } = req.body ?? {};
 
         if (
+            !['admin', 'profesor', 'alumno'].includes(rol) ||
             typeof nombre !== "string" ||
             !nombre.trim() ||
             nombre.trim().length > 100 ||
@@ -27,7 +28,8 @@ export async function registrar(req, res, next) {
         const usuario = await servicio.registrarUsuario({
             nombre,
             email,
-            password
+            password,
+            rol
         });
 
         res.status(201).json(usuario);
@@ -45,7 +47,7 @@ export async function registrar(req, res, next) {
 
 export async function login(req, res, next) {
     try {
-        const { email, password } = req.body ?? {};
+        const { email, password, rol } = req.body ?? {};
 
         if (!validarEmail(email) ||
             typeof password !== "string" ||
@@ -61,7 +63,7 @@ export async function login(req, res, next) {
             password
         );
 
-        if (!usuario) {
+        if (!usuario || (rol !== undefined && usuario.rol !== rol)) {
             return res.status(401).json({
                 error: "Correo o contraseña incorrectos"
             });
