@@ -78,7 +78,8 @@ function protegerEscritura(req, res, next) {
 }
 app.use("/api/v1/alumnos", requerirSesion, protegerEscritura, alumnoRoutes);
 app.use("/api/v1/profesores", requerirSesion, protegerEscritura, profesorRoutes);
-app.use("/api/v1/calendario", requerirSesion, protegerEscritura, calendarioRoutes);
+// Agenda personal: cada rol puede gestionar exclusivamente sus propios eventos.
+app.use("/api/v1/calendario", requerirSesion, requerirRol("admin", "profesor", "alumno"), calendarioRoutes);
 app.use("/api/v1/asignaturas", requerirSesion, protegerEscritura, asignaturaRoutes);
 app.use("/api/v1/matriculas", requerirSesion, protegerEscritura, matriculaRoutes);
 app.use("/api/v1/auth", authRoutes);
