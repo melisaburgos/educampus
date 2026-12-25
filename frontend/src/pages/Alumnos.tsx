@@ -1,3 +1,4 @@
+import { useAuth } from "../hooks/useAuth";
 import { useState, useMemo } from 'react'
 import Button from '../components/Button'
 import DataTable from '../components/DataTable'
@@ -15,6 +16,8 @@ const normalizar = (texto: string) =>
     .toLowerCase()
 
 export default function Alumnos() {
+    const { usuario } = useAuth();
+    const puedeEditar = usuario?.rol === "admin";
   const [busqueda, setBusqueda] = useState('')
   const [modalAbierto, setModalAbierto] = useState(false)
   const [mensaje, setMensaje] = useState('')
@@ -65,7 +68,7 @@ const confirmarEliminacion = async (id: number) => {
   return (
     <>
       <h2 className="text-2xl font-bold text-white mb-4">
-        Gestión de alumnos
+        {usuario?.rol === "alumno" ? "Mi ficha académica" : usuario?.rol === "profesor" ? "Mis alumnos" : "Gestión de alumnos"}
       </h2>
       {mensaje && (
     <p role="status" className="bg-green-100 text-green-700 p-3 rounded-lg mb-4">
@@ -74,11 +77,11 @@ const confirmarEliminacion = async (id: number) => {
 )}
 
       <div className="bg-white rounded-lg p-4 mb-4">
-        <div className="mb-4">
+        {puedeEditar && (<div className="mb-4">
           <Button onClick={() => setModalAbierto(true)}>
             Nuevo alumno
           </Button>
-        </div>
+        </div>)}
 
         <SearchBar
           value={busqueda}
@@ -114,9 +117,9 @@ const confirmarEliminacion = async (id: number) => {
               <StatusBadge status={alumno.estado} />
             ),
           },
-        {
-    header: 'Acciones',
-    render: (alumno) => (
+        ...(puedeEditar ? [{
+                            header: "Acciones",
+    render: (alumno: Alumno) => (
         <div className="flex gap-2">
             <Button onClick={() => abrirEdicion(alumno)}>
                 Editar
@@ -129,21 +132,21 @@ const confirmarEliminacion = async (id: number) => {
             </Button>
         </div>
     ),
-},
+}] : []),
 ]}
       />
 
 )}
 
    <Modal
-    isOpen={modalAbierto}
+    isOpen={puedeEditar && modalAbierto}
     title={alumnoSeleccionado ? 'Editar alumno' : 'Registrar alumno'}
     onClose={() => {
         setModalAbierto(false)
         setAlumnoSeleccionado(null)
     }}
 >
-    {modalAbierto && (
+    {puedeEditar && modalAbierto && (
         <AlumnoForm
             alumno={alumnoSeleccionado ?? undefined}
             onSave={registrarAlumno}
