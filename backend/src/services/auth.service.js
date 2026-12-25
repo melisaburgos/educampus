@@ -2,15 +2,16 @@ import argon2 from "argon2";
 import { pool } from "../config/db.js";
 
 export async function registrarUsuario(datos) {
-    const { nombre, email, password } = datos;
+    const { nombre, email, password, rol = 'alumno' } = datos;
+    if (!['admin', 'profesor', 'alumno'].includes(rol)) throw new Error('Rol inválido');
 
     const passwordHash = await argon2.hash(password);
 
     const resultado = await pool.query(`
         INSERT INTO usuarios (nombre, email, password_hash, rol)
-        VALUES ($1, $2, $3, 'alumno')
+        VALUES ($1, $2, $3, $4)
         RETURNING id, nombre, email, rol
-    `, [nombre.trim(), email.trim().toLowerCase(), passwordHash]);
+    `, [nombre.trim(), email.trim().toLowerCase(), passwordHash, rol]);
 
     return resultado.rows[0];
 }
