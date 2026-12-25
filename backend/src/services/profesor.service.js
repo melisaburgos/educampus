@@ -44,3 +44,27 @@ export async function eliminarProfesor(usuarioId, id) {
     );
     return resultado.rowCount > 0;
 }
+
+export async function consultarProfesoresPorRol(usuario, id = null) {
+    const filtros = {
+        admin: "p.usuario_id = $1",
+        profesor: "p.cuenta_id = $1",
+        alumno: `EXISTS (
+            SELECT 1 FROM asignaturas s
+            JOIN matriculas m ON m.asignatura_id = s.id AND m.usuario_id = s.usuario_id
+            JOIN alumnos a ON a.id = m.alumno_id AND a.usuario_id = m.usuario_id
+            WHERE s.profesor_id = p.id AND s.usuario_id = p.usuario_id
+            AND a.cuenta_id = $1
+        )`
+    };
+    if (!Object.hasOwn(filtros, usuario.rol)) return [];
+    const parametros = [usuario.id];
+    const filtroId = id === null ? "" : " AND p.id = $2";
+    if (id !== null) parametros.push(id);
+    const resultado = await pool.query(
+        `SELECT p.id, p.nombre, p.apellidos, p.email, p.especialidad, p.estado
+          FROM profesores p WHERE ${filtros[usuario.rol]}${filtroId} ORDER BY p.id`,
+        parametros
+    );
+    return resultado.rows;
+}
