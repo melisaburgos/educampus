@@ -1,3 +1,4 @@
+import { useAuth } from "../hooks/useAuth";
 import { useState, useMemo, useEffect } from "react";
 import Button from "../components/Button";
 import DataTable from "../components/DataTable";
@@ -20,6 +21,8 @@ const normalizar = (texto: string) =>
         .toLowerCase();
 
 export default function Asignaturas() {
+    const { usuario } = useAuth();
+    const puedeEditar = usuario?.rol === "admin";
 
     const [busqueda, setBusqueda] = useState("");
     const [modalAbierto, setModalAbierto] = useState(false);
@@ -125,7 +128,7 @@ export default function Asignaturas() {
     return (
         <>
             <h2 className="text-2xl font-bold text-white mb-4">
-                Gestión de asignaturas
+                {puedeEditar ? "Gestión de asignaturas" : "Mis asignaturas"}
             </h2>
 
             {mensaje && (
@@ -135,7 +138,7 @@ export default function Asignaturas() {
             )}
 
             <div className="bg-white rounded-lg p-4 mb-4">
-                <div className="mb-4">
+                {puedeEditar && (<div className="mb-4">
                     <Button
                         disabled={!formularioDisponible}
                         onClick={() => {
@@ -145,7 +148,7 @@ export default function Asignaturas() {
                     >
                         Nueva asignatura
                     </Button>
-                </div>
+                </div>)}
 
                 <SearchBar
                     value={busqueda}
@@ -201,9 +204,9 @@ export default function Asignaturas() {
                             render: (asignatura) =>
                                 asignatura.profesor_nombre ?? "Sin asignar"
                         },
-                        {
+                        ...(puedeEditar ? [{
                             header: "Acciones",
-                            render: (asignatura) => (
+                            render: (asignatura: Asignatura) => (
                                 <div className="flex gap-2">
                                     <Button
                                         disabled={!formularioDisponible}
@@ -220,13 +223,13 @@ export default function Asignaturas() {
                                     </Button>
                                 </div>
                             )
-                        }
+                        }] : [])
                     ]}
                 />
             )}
 
             <Modal
-                isOpen={modalAbierto}
+                isOpen={puedeEditar && modalAbierto}
                 title={
                     asignaturaSeleccionada
                         ? "Editar asignatura"
@@ -234,7 +237,7 @@ export default function Asignaturas() {
                 }
                 onClose={cerrarModal}
             >
-                {modalAbierto && (
+                {puedeEditar && modalAbierto && (
                     <AsignaturaForm
                         asignatura={asignaturaSeleccionada ?? undefined}
                         profesores={profesores}
