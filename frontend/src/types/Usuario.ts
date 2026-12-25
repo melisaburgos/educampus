@@ -11,9 +11,11 @@ export interface DatosRegistro {
     nombre: string;
     email: string;
     password: string;
+    rol?: RolUsuario;
 }
 
 export interface DatosLogin {
     email: string;
     password: string;
+    rol?: RolUsuario;
 }
