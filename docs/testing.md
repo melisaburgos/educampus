@@ -27,11 +27,13 @@ npm --prefix frontend run build
 npm --prefix frontend run lint
 ```
 
-Ambos comandos finalizaron sin errores.
+Ambos comandos finalizaron sin errores en las comprobaciones anteriores. La compilación se repitió correctamente el 31/12/2026; no se presenta una nueva ejecución de lint en esa fecha.
 
 ## Pruebas automáticas de aislamiento
 
 `npm --prefix backend test` comprueba los controladores y las consultas con un pool simulado, sin conectarse a Neon.
+
+El 31/12/2026: **37 pruebas ejecutadas y superadas, 0 fallos, 0 omitidas**. Las seis pruebas nuevas comprueban normalización y formato del correo, edición sin modificar propietario ni perder correo omitido, visibilidad limitada al administrador y alumno propio, invitación con correo guardado, recuperación de fichas antiguas y rechazo de activación si cambia el correo.
 
 ## Aislamiento por cuenta
 
@@ -52,6 +54,6 @@ Las pruebas automáticas verifican que las peticiones de modificación solo se a
 
 ## Conclusión
 
-Las pruebas manuales realizadas confirman el funcionamiento de las funcionalidades desarrolladas en el entorno local.
+Las pruebas manuales del 31/12/2026 confirmaron en Vercel el acceso de administrador, alumno y profesor, las invitaciones reales, los perfiles y datos vinculados, el aislamiento de un segundo administrador, el bloqueo de correo no autorizado, la invitación manual y el rechazo de reutilización del token. La última mejora se comprobó con un alta de alumno y autocompletado del correo al invitar, tanto en local como en producción, y la edición de una ficha existente en producción.
 
-Queda pendiente la validación de la nueva versión en producción.
+La versión de la Actividad 5 queda publicada y validada en los casos descritos. Las pruebas adicionales de autorización cruzada por ID y de integración completa siguen siendo recomendaciones de ampliación, no resultados verificados.
