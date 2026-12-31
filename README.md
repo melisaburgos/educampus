@@ -198,7 +198,8 @@ educampus/
 │   ├── sql/
 │   │   ├── aislamiento-usuarios.sql
 │   │   ├── roles-permisos.sql
-│   │   └── invitaciones-activacion.sql
+│   │   ├── invitaciones-activacion.sql
+│   │   └── email-alumnos.sql
 │   ├── src/
 │   │   ├── config/
 │   │   ├── controllers/
@@ -210,6 +211,7 @@ educampus/
 │   │   └── index.js
 │   ├── test/
 │   │   ├── aislamiento.test.js
+│   │   ├── email-alumnos.test.js
 │   │   ├── origen.test.js
 │   │   └── seguridad.test.js
 │   ├── package.json
@@ -348,7 +350,9 @@ Más información: [Documentación de seguridad](docs/seguridad.md).
 
 EduCampus integra EmailJS desde el backend de Node.js para facilitar la incorporación de alumnos y profesores.
 
-El administrador crea primero la ficha académica y genera una invitación. Existen dos modalidades:
+El administrador crea primero la ficha académica con su correo electrónico y genera una invitación. El correo guardado se rellena automáticamente en el diálogo de invitación, tanto para alumnos como para profesores. En fichas antiguas de alumnos sin correo puede completarse al invitar. Cambiar el correo de contacto de una cuenta activada no modifica su correo de inicio de sesión.
+
+Existen dos modalidades:
 
 - **Correo electrónico real:** el administrador autorizado selecciona el envío por EmailJS y el destinatario recibe una plantilla personalizada en español con su nombre, correo, rol y botón de activación.
 - **Enlace manual:** el administrador genera y copia un enlace sin realizar un envío por correo; resulta útil para cuentas ficticias y demostraciones.
@@ -456,6 +460,7 @@ Para actualizar una base de datos existente, consultar la documentación y aplic
 1. [Aislamiento de usuarios](backend/sql/aislamiento-usuarios.sql).
 2. [Roles y permisos](backend/sql/roles-permisos.sql).
 3. [Invitaciones de activación](backend/sql/invitaciones-activacion.sql).
+4. [Correo de alumnos](backend/sql/email-alumnos.sql).
 
 No ejecutar nuevamente las migraciones que ya estén aplicadas sin revisar previamente su contenido.
 
@@ -542,7 +547,7 @@ Las operaciones están sujetas a los permisos del usuario autenticado.
 | POST | `/invitaciones` | Generar una invitación manual o solicitar el envío de un correo autorizado. |
 | POST | `/invitaciones/activar` | Activar una cuenta mediante token y contraseña. |
 
-La creación de invitaciones requiere una sesión de administrador. El cuerpo admite `tipo`, `fichaId`, `email` (para alumnos) y `enviarCorreo` (opcional). Para profesores se utiliza el correo de su ficha. La respuesta incluye el indicador `correoEnviado` para distinguir el resultado del envío; la activación no requiere una sesión previa, pero sí un token válido.
+La creación de invitaciones requiere una sesión de administrador. El cuerpo admite `tipo`, `fichaId`, `email` y `enviarCorreo` (opcional). Se utiliza el correo de la ficha; solo los alumnos antiguos sin correo pueden completarlo al generar la invitación. Para alumnos con correo guardado se rechaza un correo diferente; se comprueba de nuevo la coincidencia al activar cuando la ficha tiene correo. La respuesta incluye el indicador `correoEnviado` para distinguir el resultado del envío; la activación no requiere una sesión previa, pero sí un token válido.
 
 ### Códigos de respuesta
 
@@ -595,18 +600,18 @@ Pruebas manuales realizadas en local el 31 de diciembre de 2026:
 | Activación con sesión de administrador abierta | ✅ Correcto |
 | Visualización de datos propios del administrador secundario | ✅ Correcto |
 
-La verificación de estas modificaciones en producción queda pendiente hasta el despliegue.
+El 31/12/2026 se comprobó también en producción el envío real y la activación de un alumno y un profesor, el acceso a sus fichas y datos académicos, el aislamiento de un segundo administrador, el bloqueo de envío no autorizado y la activación por enlace manual de un solo uso. La última mejora del correo se verificó en local y en el dominio público: alta de alumno, correo guardado y autocompletado al invitar, y edición de una ficha antigua con correo recuperado.
 
 ### Pruebas automatizadas del backend
 
 | Resultado | Cantidad |
 |---|---:|
-| Pruebas ejecutadas | 31 |
-| Pruebas superadas | 31 |
+| Pruebas ejecutadas | 37 |
+| Pruebas superadas | 37 |
 | Pruebas fallidas | 0 |
 | Pruebas omitidas | 0 |
 
-Las pruebas comprueban operaciones CRUD, aislamiento de consultas, políticas de origen, cabeceras de seguridad y gestión de errores. Tras la integración de EmailJS se han ejecutado nuevamente las 31 pruebas automatizadas, todas superadas y sin errores.
+Las pruebas comprueban operaciones CRUD, aislamiento de consultas, políticas de origen, cabeceras de seguridad y gestión de errores. La ejecución final del 31/12/2026 obtuvo 37 pruebas superadas y 0 fallos, incluidas seis pruebas adicionales sobre el correo de alumnos, persistencia, visibilidad e invitaciones.
 
 Para ejecutar las pruebas desde la raíz del proyecto:
 
@@ -624,11 +629,13 @@ cd frontend
 npm run build
 ```
 
-La compilación del frontend y la comprobación de sintaxis del backend se han realizado satisfactoriamente durante las pruebas locales. Se repetirán las comprobaciones antes del commit final.
+La compilación del frontend y la comprobación de sintaxis del backend se han realizado satisfactoriamente durante las pruebas locales. El 31/12/2026 se volvió a compilar el frontend correctamente antes de publicar la mejora del correo.
 
 ### Resultado de las pruebas
 
-![Resultado de las pruebas automatizadas](docs/images/pruebas.png)
+![Resultado de las pruebas automatizadas (captura anterior, 31 pruebas)](docs/images/pruebas.png)
+
+La captura corresponde a la ejecución anterior; el resultado final es de 37 pruebas superadas.
 
 - [Documentación de pruebas](docs/testing.md).
 - [Validación final](docs/validacion-final.md).
@@ -711,7 +718,7 @@ EduCampus dispone de dos proyectos en Vercel conectados al repositorio de GitHub
 
 La configuración de producción utiliza variables de entorno privadas y el reenvío de las peticiones de API mediante `vercel.json`.
 
-Las últimas funcionalidades de roles e invitaciones, incluido EmailJS, han sido verificadas manualmente en local. Su validación en producción se realizará después de publicar los cambios.
+Las mejoras de roles, invitaciones y EmailJS ([PR #34](https://github.com/melisaburgos/educampus/pull/34)) y correo de alumnos ([PR #35](https://github.com/melisaburgos/educampus/pull/35)) se integraron en `main` y se validaron en producción el 31/12/2026. La migración del correo se aplicó en Neon antes de publicar el código.
 
 #### Configuración de EmailJS en producción
 
@@ -723,14 +730,15 @@ EDUCAMPUS_FRONTEND_URL=https://educampus-frontend.vercel.app
 
 Las claves de EmailJS y la lista de administradores autorizados se configuran en el backend; no deben incluirse en variables públicas del frontend ni en el repositorio. Conservar también las variables de conexión a Neon, sesión y origen existentes.
 
-#### Validación pendiente después del despliegue
+#### Validación realizada después del despliegue
 
-- [ ] Comprobar el acceso público y las sesiones de los tres roles.
-- [ ] Verificar el envío de una invitación real y que el enlace apunta al dominio público, no a localhost.
-- [ ] Activar la cuenta e iniciar sesión con el rol correspondiente.
-- [ ] Comprobar que un token utilizado no se puede reutilizar.
-- [ ] Verificar el aislamiento de administradores y el bloqueo de envíos no autorizados.
-- [ ] Confirmar la persistencia de datos en Neon.
+- [x] Comprobar el acceso público y las sesiones de los tres roles.
+- [x] Verificar el envío de una invitación real y que el enlace apunta al dominio público, no a localhost.
+- [x] Activar la cuenta e iniciar sesión con el rol correspondiente.
+- [x] Comprobar que un token utilizado no se puede reutilizar.
+- [x] Verificar el aislamiento de administradores y el bloqueo de envíos no autorizados.
+- [x] Confirmar la persistencia de datos en Neon.
+- [x] Comprobar el correo de alumnos guardado, autocompletado en la invitación y recuperado en fichas existentes.
 
 Más información: [Documentación del despliegue](docs/deployment.md).
 
@@ -793,12 +801,13 @@ flowchart LR
 - [x] Aislamiento de espacios académicos.
 - [x] Calendario interactivo.
 - [x] Mascota interactiva.
-- [x] Pruebas automatizadas finales: 31 superadas.
+- [x] Correo de contacto de alumnos integrado con las invitaciones.
+- [x] Pruebas automatizadas finales: 37 superadas.
 - [x] Repetición satisfactoria de pruebas automatizadas y compilación antes de la publicación.
 - [x] Diagramas y documentación técnica.
 - [x] Manual de funcionamiento con capturas.
 - [x] Despliegue inicial en Vercel.
-- [ ] Publicación y validación de las últimas mejoras en producción.
+- [x] Publicación y validación de las últimas mejoras en producción.
 
 ## 👩‍💻 Autora
 
