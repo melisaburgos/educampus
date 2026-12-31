@@ -17,6 +17,7 @@ export default function AlumnoForm({
 }: AlumnoFormProps) {
     const [nombre, setNombre] = useState(alumno?.nombre ?? '')
     const [apellidos, setApellidos] = useState(alumno?.apellidos ?? '')
+    const [email, setEmail] = useState(alumno?.email ?? '')
     const [estudios, setEstudios] = useState(alumno?.estudios ?? '')
     const [estado, setEstado] = useState<Alumno['estado']>(alumno?.estado ?? 'alta')
     const [error, setError] = useState('')
@@ -27,8 +28,13 @@ export default function AlumnoForm({
 
   if (guardando) return
 
-  if (!nombre.trim() || !apellidos.trim() || !estudios.trim()) {
+  if (!nombre.trim() || !apellidos.trim() || !email.trim() || !estudios.trim()) {
     setError('Debes completar todos los campos obligatorios.')
+    return
+  }
+
+  if (email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    setError('Introduce un correo electrónico válido.')
     return
   }
 
@@ -39,6 +45,7 @@ export default function AlumnoForm({
     await onSave({
       nombre: nombre.trim(),
       apellidos: apellidos.trim(),
+      email: email.trim().toLowerCase(),
       estudios: estudios.trim(),
       estado,
     })
@@ -70,6 +77,19 @@ export default function AlumnoForm({
             onChange={setApellidos}
             required
             />
+            <Input
+            name="email"
+            label="Correo electrónico"
+            type="email"
+            value={email}
+            onChange={setEmail}
+            required
+            />
+            {alumno?.cuenta_vinculada && (
+                <p className="text-xs text-slate-500">
+                    Cambiar este correo de contacto no modifica el correo de inicio de sesión.
+                </p>
+            )}
             <Input
             name="estudios"
             label="Estudios"

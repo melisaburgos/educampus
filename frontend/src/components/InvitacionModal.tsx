@@ -105,7 +105,7 @@ export default function InvitacionModal({
                             type="email"
                             value={correo}
                             onChange={setCorreo}
-                            disabled={tipo === "profesor" || loading}
+                            disabled={tipo === "profesor" || Boolean(email.trim()) || loading}
                             required
                         />
 

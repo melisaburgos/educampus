@@ -6,6 +6,11 @@ function validarAlumno(datos) {
         datos.nombre.trim() &&
         typeof datos.apellidos === "string" &&
         datos.apellidos.trim() &&
+        (datos.email === undefined || (
+            typeof datos.email === "string" &&
+            datos.email.trim().length <= 254 &&
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email.trim())
+        )) &&
         typeof datos.estudios === "string" &&
         datos.estudios.trim() &&
         ["alta", "baja"].includes(datos.estado);
@@ -19,6 +24,7 @@ function prepararDatos(datos) {
     return {
         nombre: datos.nombre.trim(),
         apellidos: datos.apellidos.trim(),
+        email: datos.email === undefined ? null : datos.email.trim().toLowerCase(),
         estudios: datos.estudios.trim(),
         estado: datos.estado
     };

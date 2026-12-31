@@ -53,11 +53,18 @@ export async function crearInvitacion(usuarioId, datos) {
             throw new ErrorInvitacion("Ficha no disponible para invitación");
         }
 
-        const correo = (
-            tipo === "profesor" ? ficha.email : email
-        )?.trim().toLowerCase();
+        // El correo de la ficha es la fuente de verdad. Solo las fichas antiguas
+        // de alumnos sin correo admiten introducirlo durante la invitación.
+        const correoFicha = ficha.email?.trim().toLowerCase();
+        const correo = correoFicha || (tipo === "alumno" && typeof email === "string"
+            ? email.trim().toLowerCase() : "");
 
-        if (!correo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+        if (tipo === "alumno" && correoFicha && email !== undefined &&
+            (typeof email !== "string" || email.trim().toLowerCase() !== correoFicha)) {
+            throw new ErrorInvitacion("El correo debe coincidir con la ficha del alumno");
+        }
+
+        if (!correo || correo.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
             throw new ErrorInvitacion("Correo electrónico inválido");
         }
 
@@ -67,6 +74,13 @@ export async function crearInvitacion(usuarioId, datos) {
 
         if (existente.rowCount > 0) {
             throw new ErrorInvitacion("El correo ya tiene una cuenta");
+        }
+
+        if (tipo === "alumno" && !correoFicha) {
+            await client.query(`
+                UPDATE alumnos SET email = $1
+                WHERE id = $2 AND usuario_id = $3
+            `, [correo, fichaId, usuarioId]);
         }
 
         await client.query(`
@@ -189,8 +203,8 @@ export async function activarCuenta(token, password) {
         }
 
         if (
-            rol === "profesor" &&
-            ficha.email.trim().toLowerCase() !== invitacion.email
+            (rol === "profesor" || ficha.email) &&
+            ficha.email?.trim().toLowerCase() !== invitacion.email
         ) {
             throw new ErrorInvitacion("El correo de la ficha ha cambiado");
         }
@@ -212,9 +226,12 @@ export async function activarCuenta(token, password) {
         await client.query(`
             UPDATE ${tabla}
             SET cuenta_id = $1
+            ${rol === "alumno" ? ", email = COALESCE(email, $4)" : ""}
             WHERE id = $2
               AND usuario_id = $3
-        `, [usuario.id, fichaId, invitacion.usuario_id]);
+        `, rol === "alumno"
+            ? [usuario.id, fichaId, invitacion.usuario_id, invitacion.email]
+            : [usuario.id, fichaId, invitacion.usuario_id]);
 
         await client.query(`
             UPDATE invitaciones_activacion
