@@ -19,6 +19,7 @@ const normalizar = (texto: string) =>
 export default function Alumnos() {
     const { usuario } = useAuth();
     const puedeEditar = usuario?.rol === "admin";
+    const puedeVerCorreo = puedeEditar || usuario?.rol === "alumno";
   const [busqueda, setBusqueda] = useState('')
   const [modalAbierto, setModalAbierto] = useState(false)
   const [mensaje, setMensaje] = useState('')
@@ -63,10 +64,10 @@ const confirmarEliminacion = async (id: number) => {
 
     return alumnos.filter((alumno) =>
       normalizar(
-        `${alumno.nombre} ${alumno.apellidos} ${alumno.estudios} ${alumno.estado}`
+        `${alumno.nombre} ${alumno.apellidos} ${puedeVerCorreo ? alumno.email ?? "" : ""} ${alumno.estudios} ${alumno.estado}`
       ).includes(termino)
     )
-  }, [alumnos, busqueda])
+  }, [alumnos, busqueda, puedeVerCorreo])
 
   return (
     <>
@@ -113,6 +114,10 @@ const confirmarEliminacion = async (id: number) => {
           { header: 'ID', render: (alumno) => alumno.id },
           { header: 'Nombre', render: (alumno) => alumno.nombre },
           { header: 'Apellidos', render: (alumno) => alumno.apellidos },
+          ...(puedeVerCorreo ? [{
+            header: 'Email',
+            render: (alumno: Alumno) => alumno.email || 'Sin correo',
+          }] : []),
           { header: 'Estudios', render: (alumno) => alumno.estudios },
           {
             header: 'Estado',
@@ -180,7 +185,11 @@ const confirmarEliminacion = async (id: number) => {
         tipo="alumno"
         fichaId={alumnoInvitado.id}
         nombre={`${alumnoInvitado.nombre} ${alumnoInvitado.apellidos}`}
-        onClose={() => setAlumnoInvitado(null)}
+        email={alumnoInvitado.email ?? ""}
+        onClose={() => {
+            setAlumnoInvitado(null)
+            recargarAlumnos()
+        }}
     />
 )}
     </>

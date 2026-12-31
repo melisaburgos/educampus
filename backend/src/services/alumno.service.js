@@ -4,6 +4,7 @@ const campos = `
     id,
     nombre,
     apellidos,
+    email,
     estudios,
     estado,
     (cuenta_id IS NOT NULL) AS cuenta_vinculada
@@ -27,19 +28,20 @@ export async function obtenerAlumno(usuarioId, id) {
 
 export async function crearAlumno(usuarioId, datos) {
     const resultado = await pool.query(
-        `INSERT INTO alumnos (nombre, apellidos, estudios, estado, usuario_id)
-         VALUES ($1, $2, $3, $4, $5) RETURNING ${campos}`,
-        [datos.nombre, datos.apellidos, datos.estudios, datos.estado, usuarioId]
+        `INSERT INTO alumnos (nombre, apellidos, estudios, estado, email, usuario_id)
+         VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${campos}`,
+        [datos.nombre, datos.apellidos, datos.estudios, datos.estado, datos.email ?? null, usuarioId]
     );
     return resultado.rows[0];
 }
 
 export async function actualizarAlumno(usuarioId, id, datos) {
     const resultado = await pool.query(
-        `UPDATE alumnos SET nombre = $1, apellidos = $2, estudios = $3, estado = $4
-         WHERE id = $5 AND usuario_id = $6
+        `UPDATE alumnos SET nombre = $1, apellidos = $2, estudios = $3, estado = $4,
+             email = COALESCE($5, email)
+         WHERE id = $6 AND usuario_id = $7
          RETURNING ${campos}`,
-        [datos.nombre, datos.apellidos, datos.estudios, datos.estado, id, usuarioId]
+        [datos.nombre, datos.apellidos, datos.estudios, datos.estado, datos.email ?? null, id, usuarioId]
     );
     return resultado.rows[0];
 }
@@ -71,6 +73,7 @@ export async function consultarAlumnosPorRol(usuario, id = null) {
     if (id !== null) parametros.push(id);
  const resultado = await pool.query(
     `SELECT a.id, a.nombre, a.apellidos, a.estudios, a.estado
+        ${usuario.rol !== "profesor" ? ", a.email" : ""}
         ${usuario.rol === "admin"
             ? ", (a.cuenta_id IS NOT NULL) AS cuenta_vinculada"
             : ""}
