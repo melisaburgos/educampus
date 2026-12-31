@@ -1,12 +1,18 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, Navigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import type { RolUsuario } from "../types/Usuario";
 import { useAuth } from "../hooks/useAuth";
 import PasswordInput from "../components/PasswordInput";
 
 export default function Registro() {
     const { registro } = useAuth();
     const navigate = useNavigate();
+    const [params] = useSearchParams();
+    const valor = params.get("rol");
+    const rol: RolUsuario | undefined = valor === "admin" || valor === "profesor" || valor === "alumno" ? valor : undefined;
+    const titulo = rol === "admin" ? "Administrador" : rol === "profesor" ? "Profesor" : rol === "alumno" ? "Alumno" : "";
 
     const [nombre, setNombre] = useState("");
     const [email, setEmail] = useState("");
@@ -30,9 +36,9 @@ export default function Registro() {
         setGuardando(true);
 
         try {
-            await registro({ nombre, email, password });
+            await registro({ nombre, email, password, rol });
 
-            navigate("/login", {
+            navigate("/login" + (rol ? "?rol=" + rol : ""), {
                 replace: true,
                 state: { registrado: true }
             });
@@ -48,6 +54,9 @@ export default function Registro() {
             setGuardando(false);
         }
     }
+   if (rol !== "admin") {
+    return <Navigate to={rol ? `/login?rol=${rol}` : "/"} replace />;
+}
 
     return (
         <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6">
@@ -59,7 +68,7 @@ export default function Registro() {
                 </h1>
 
                 <h2 className="text-xl font-semibold text-slate-800 text-center mb-6">
-                    Crear cuenta
+                    Crear cuenta {titulo && "· " + titulo}
                 </h2>
 
                 {error && (
@@ -68,6 +77,7 @@ export default function Registro() {
                     </p>
                 )}
 
+                <Link to="/" className="block text-center text-blue-600 mb-4">← Elegir perfil</Link>
                 <form onSubmit={handleSubmit} className="space-y-4">
 
                     <div>
@@ -149,7 +159,7 @@ export default function Registro() {
                 <p className="text-center text-slate-600 mt-6">
                     ¿Ya tienes cuenta?{" "}
                     <Link
-                        to="/login"
+                        to={"/login" + (rol ? "?rol=" + rol : "")}
                         className="text-blue-600 font-semibold hover:underline"
                     >
                         Iniciar sesión

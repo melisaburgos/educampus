@@ -27,7 +27,7 @@ function validarId(id) {
 }
 export async function listar(req, res, next) {
     try {
-        res.status(200).json(await servicio.obtenerProfesores(req.usuario.id));
+        res.status(200).json(await servicio.consultarProfesoresPorRol(req.usuario));
     } catch (error) {
         next(error);
     }
@@ -39,7 +39,7 @@ export async function obtener(req, res, next) {
         if (!validarId(id)) {
             return res.status(400).json({ error: "ID incorrecto"});
         }
-        const profesor = await servicio.obtenerProfesor(req.usuario.id, id);
+        const [profesor] = await servicio.consultarProfesoresPorRol(req.usuario, id);
 
         if (!profesor) {
             return res.status(404).json({

@@ -41,7 +41,7 @@ function gestionarError(error, res, next) {
     export async function listar(req, res, next) {
         try {
             res.status(200).json(
-                await servicio.obtenerAsignaturas(req.usuario.id)
+                await servicio.consultarAsignaturasPorRol(req.usuario)
             );
         } catch (error) {
             next(error)
@@ -57,7 +57,7 @@ function gestionarError(error, res, next) {
                 error: "ID incorrecto"
             });
         }
-        const asignatura = await servicio.obtenerAsignatura(req.usuario.id, id);
+        const [asignatura] = await servicio.consultarAsignaturasPorRol(req.usuario, id);
 
         if (!asignatura) {
             return res.status(404).json({

@@ -1,3 +1,4 @@
+import { useAuth } from "../hooks/useAuth";
 import { useState, useMemo, useEffect } from "react";
 import Button from "../components/Button";
 import DataTable from "../components/DataTable";
@@ -7,7 +8,7 @@ import Modal from "../components/Modal";
 import ProfesorForm from "../components/ProfesorForm";
 import { useProfesores } from "../hooks/useProfesores";
 import type { Profesor } from "../types/Profesor";
-
+import InvitacionModal from "../components/InvitacionModal";
 const normalizar = (texto: string) =>
     texto
         .normalize("NFD")
@@ -15,12 +16,16 @@ const normalizar = (texto: string) =>
         .toLowerCase();
 
 export default function Profesores() {
+    const { usuario } = useAuth();
+    const puedeEditar = usuario?.rol === "admin";
     const [busqueda, setBusqueda] = useState("");
     const [modalAbierto, setModalAbierto] = useState(false);
     const [mensaje, setMensaje] = useState<{ texto: string } | null>(null);
-    const [profesorSeleccionado, setProfesorSeleccionado] =
-        useState<Profesor | null>(null);
+   const [profesorSeleccionado, setProfesorSeleccionado] =
+    useState<Profesor | null>(null);
 
+const [profesorInvitado, setProfesorInvitado] =
+    useState<Profesor | null>(null);
     const {
         profesores,
         agregarProfesor,
@@ -96,7 +101,7 @@ export default function Profesores() {
     return (
         <>
             <h2 className="text-2xl font-bold text-white mb-4">
-                Gestión de profesores
+                {usuario?.rol === "profesor" ? "Mi perfil" : usuario?.rol === "alumno" ? "Mis profesores" : "Gestión de profesores"}
             </h2>
 
             {mensaje && (
@@ -109,11 +114,11 @@ export default function Profesores() {
             )}
 
             <div className="bg-white rounded-lg p-4 mb-4">
-                <div className="mb-4">
+                {puedeEditar && (<div className="mb-4">
                     <Button onClick={() => setModalAbierto(true)}>
                         Nuevo profesor
                     </Button>
-                </div>
+                </div>)}
 
                 <SearchBar
                     value={busqueda}
@@ -170,9 +175,9 @@ export default function Profesores() {
                                 <StatusBadge status={profesor.estado} />
                             )
                         },
-                        {
+                        ...(puedeEditar ? [{
                             header: "Acciones",
-                            render: (profesor) => (
+                            render: (profesor: Profesor) => (
                                 <div className="flex gap-2">
                                     <Button
                                         onClick={() => abrirEdicion(profesor)}
@@ -188,15 +193,30 @@ export default function Profesores() {
                                     >
                                         Eliminar
                                     </Button>
+                                  {profesor.estado === "alta" &&
+    profesor.cuenta_vinculada === false && (
+        <Button
+            variant="secondary"
+            onClick={() => setProfesorInvitado(profesor)}
+        >
+            Generar invitación
+        </Button>
+)}
+
+{profesor.cuenta_vinculada === true && (
+    <span className="text-green-700 text-sm font-medium">
+        ✓ Cuenta activada
+    </span>
+)}
                                 </div>
                             )
-                        }
+                        }] : [])
                     ]}
                 />
             )}
 
             <Modal
-                isOpen={modalAbierto}
+                isOpen={puedeEditar && modalAbierto}
                 title={
                     profesorSeleccionado
                         ? "Editar profesor"
@@ -204,7 +224,7 @@ export default function Profesores() {
                 }
                 onClose={cerrarModal}
             >
-                {modalAbierto && (
+                {puedeEditar && modalAbierto && (
                     <ProfesorForm
                         profesor={profesorSeleccionado ?? undefined}
                         onSave={registrarProfesor}
@@ -212,6 +232,15 @@ export default function Profesores() {
                     />
                 )}
             </Modal>
+            {puedeEditar && profesorInvitado && (
+    <InvitacionModal
+        tipo="profesor"
+        fichaId={profesorInvitado.id}
+        nombre={`${profesorInvitado.nombre} ${profesorInvitado.apellidos}`}
+        email={profesorInvitado.email}
+        onClose={() => setProfesorInvitado(null)}
+    />
+)}
         </>
     );
 }

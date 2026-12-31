@@ -13,6 +13,7 @@ import Sidebar from "./components/Sidebar";
 import Footer from "./components/Footer";
 
 import Inicio from "./pages/Inicio";
+import Bienvenida from "./pages/Bienvenida";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
 
@@ -23,6 +24,7 @@ import ProfesorProvider from "./context/ProfesorContext";
 import CalendarioProvider from "./context/CalendarioContext";
 import AsignaturaProvider from "./context/AsignaturaContext";
 import MatriculaProvider from "./context/MatriculaContext";
+import Activar from "./pages/Activar";
 
 const Alumnos = lazy(() => import("./pages/Alumnos"));
 const Profesores = lazy(() => import("./pages/Profesores"));
@@ -38,10 +40,10 @@ function App() {
 
     const menuItems = [
         { label: "Inicio", path: "/" },
-        { label: "Alumnos", path: "/alumnos" },
-        { label: "Profesores", path: "/profesores" },
-        { label: "Matrículas", path: "/matriculas" },
-        { label: "Asignaturas", path: "/asignaturas" },
+        { label: usuario?.rol === "alumno" ? "Mi ficha académica" : usuario?.rol === "profesor" ? "Mis alumnos" : "Alumnos", path: "/alumnos" },
+        { label: usuario?.rol === "profesor" ? "Mi perfil" : usuario?.rol === "alumno" ? "Mis profesores" : "Profesores", path: "/profesores" },
+        { label: usuario?.rol === "admin" ? "Matrículas" : "Mis matrículas", path: "/matriculas" },
+        { label: usuario?.rol === "admin" ? "Asignaturas" : "Mis asignaturas", path: "/asignaturas" },
         { label: "Calendario académico", path: "/calendario" }
     ];
 
@@ -55,12 +57,18 @@ function App() {
         );
     }
 
+       // Ruta pública de activación de cuentas
+    if (location.pathname === "/activar") {
+        return <Activar />;
+    }
+
     if (!usuario) {
         return (
             <Routes>
                 <Route path="/login" element={<Login />} />
                 <Route path="/registro" element={<Registro />} />
-                <Route path="*" element={<Navigate to="/login" replace />} />
+                <Route path="/" element={<Bienvenida />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         );
     }

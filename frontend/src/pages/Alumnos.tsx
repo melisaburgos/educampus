@@ -1,3 +1,4 @@
+import { useAuth } from "../hooks/useAuth";
 import { useState, useMemo } from 'react'
 import Button from '../components/Button'
 import DataTable from '../components/DataTable'
@@ -7,6 +8,7 @@ import Modal from '../components/Modal'
 import AlumnoForm from '../components/AlumnoForm'
 import { useAlumnos } from '../hooks/useAlumnos'
 import type { Alumno } from '../types/Alumno'
+import InvitacionModal from "../components/InvitacionModal";
 
 const normalizar = (texto: string) =>
   texto
@@ -15,10 +17,14 @@ const normalizar = (texto: string) =>
     .toLowerCase()
 
 export default function Alumnos() {
+    const { usuario } = useAuth();
+    const puedeEditar = usuario?.rol === "admin";
   const [busqueda, setBusqueda] = useState('')
   const [modalAbierto, setModalAbierto] = useState(false)
   const [mensaje, setMensaje] = useState('')
   const [alumnoSeleccionado, setAlumnoSeleccionado] = useState<Alumno | null>(null)
+  const [alumnoInvitado, setAlumnoInvitado] =
+  useState<Alumno | null>(null);
   const { alumnos, agregarAlumno, editarAlumno, borrarAlumno, loading, error, recargarAlumnos } = useAlumnos()
 
 const registrarAlumno = async (datos: Omit<Alumno, 'id'>) => {
@@ -65,7 +71,7 @@ const confirmarEliminacion = async (id: number) => {
   return (
     <>
       <h2 className="text-2xl font-bold text-white mb-4">
-        Gestión de alumnos
+        {usuario?.rol === "alumno" ? "Mi ficha académica" : usuario?.rol === "profesor" ? "Mis alumnos" : "Gestión de alumnos"}
       </h2>
       {mensaje && (
     <p role="status" className="bg-green-100 text-green-700 p-3 rounded-lg mb-4">
@@ -74,11 +80,11 @@ const confirmarEliminacion = async (id: number) => {
 )}
 
       <div className="bg-white rounded-lg p-4 mb-4">
-        <div className="mb-4">
+        {puedeEditar && (<div className="mb-4">
           <Button onClick={() => setModalAbierto(true)}>
             Nuevo alumno
           </Button>
-        </div>
+        </div>)}
 
         <SearchBar
           value={busqueda}
@@ -114,9 +120,9 @@ const confirmarEliminacion = async (id: number) => {
               <StatusBadge status={alumno.estado} />
             ),
           },
-        {
-    header: 'Acciones',
-    render: (alumno) => (
+        ...(puedeEditar ? [{
+                            header: "Acciones",
+    render: (alumno: Alumno) => (
         <div className="flex gap-2">
             <Button onClick={() => abrirEdicion(alumno)}>
                 Editar
@@ -127,23 +133,38 @@ const confirmarEliminacion = async (id: number) => {
             >
                 Eliminar
             </Button>
+      {alumno.estado === "alta" &&
+    alumno.cuenta_vinculada === false && (
+        <Button
+            variant="secondary"
+            onClick={() => setAlumnoInvitado(alumno)}
+        >
+            Generar invitación
+        </Button>
+)}
+
+{alumno.cuenta_vinculada === true && (
+    <span className="text-green-700 text-sm font-medium">
+        ✓ Cuenta activada
+    </span>
+)}
         </div>
     ),
-},
+}] : []),
 ]}
       />
 
 )}
 
    <Modal
-    isOpen={modalAbierto}
+    isOpen={puedeEditar && modalAbierto}
     title={alumnoSeleccionado ? 'Editar alumno' : 'Registrar alumno'}
     onClose={() => {
         setModalAbierto(false)
         setAlumnoSeleccionado(null)
     }}
 >
-    {modalAbierto && (
+    {puedeEditar && modalAbierto && (
         <AlumnoForm
             alumno={alumnoSeleccionado ?? undefined}
             onSave={registrarAlumno}
@@ -154,6 +175,14 @@ const confirmarEliminacion = async (id: number) => {
         />
     )}
 </Modal>   
+{puedeEditar && alumnoInvitado && (
+    <InvitacionModal
+        tipo="alumno"
+        fichaId={alumnoInvitado.id}
+        nombre={`${alumnoInvitado.nombre} ${alumnoInvitado.apellidos}`}
+        onClose={() => setAlumnoInvitado(null)}
+    />
+)}
     </>
   )
 }

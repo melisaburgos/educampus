@@ -1,3 +1,4 @@
+import { useAuth } from "../hooks/useAuth";
 import { useState, useMemo, useEffect } from "react";
 import Button from "../components/Button";
 import DataTable from "../components/DataTable";
@@ -22,6 +23,8 @@ const normalizar = (texto: string) =>
         .toLowerCase();
 
 export default function Matriculas() {
+    const { usuario } = useAuth();
+    const puedeEditar = usuario?.rol === "admin";
 
     const [busqueda, setBusqueda] = useState("");
     const [modalAbierto, setModalAbierto] = useState(false);
@@ -143,7 +146,7 @@ export default function Matriculas() {
     return (
         <>
             <h2 className="text-2xl font-bold text-white mb-4">
-                Gestión de matrículas
+                {puedeEditar ? "Gestión de matrículas" : "Mis matrículas"}
             </h2>
 
             {mensaje && (
@@ -153,7 +156,7 @@ export default function Matriculas() {
             )}
 
             <div className="bg-white rounded-lg p-4 mb-4">
-                <div className="mb-4">
+                {puedeEditar && (<div className="mb-4">
                     <Button
                         disabled={!formularioDisponible}
                         onClick={() => {
@@ -163,9 +166,9 @@ export default function Matriculas() {
                     >
                         Nueva matrícula
                     </Button>
-                </div>
+                </div>)}
 
-                {!cargandoAlumnos &&
+                {puedeEditar && !cargandoAlumnos &&
                     !cargandoAsignaturas &&
                     !errorAlumnos &&
                     !errorAsignaturas &&
@@ -240,9 +243,9 @@ export default function Matriculas() {
                                 <StatusBadge status={matricula.estado} />
                             )
                         },
-                        {
+                        ...(puedeEditar ? [{
                             header: "Acciones",
-                            render: (matricula) => (
+                            render: (matricula: Matricula) => (
                                 <div className="flex gap-2">
                                     <Button
                                         disabled={!formularioDisponible}
@@ -259,13 +262,13 @@ export default function Matriculas() {
                                     </Button>
                                 </div>
                             )
-                        }
+                        }] : [])
                     ]}
                 />
             )}
 
             <Modal
-                isOpen={modalAbierto}
+                isOpen={puedeEditar && modalAbierto}
                 title={
                     matriculaSeleccionada
                         ? "Editar matrícula"
@@ -273,7 +276,7 @@ export default function Matriculas() {
                 }
                 onClose={cerrarModal}
             >
-                {modalAbierto && (
+                {puedeEditar && modalAbierto && (
                     <MatriculaForm
                         matricula={matriculaSeleccionada ?? undefined}
                         alumnos={alumnos}

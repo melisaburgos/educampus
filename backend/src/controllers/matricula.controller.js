@@ -55,7 +55,7 @@ function gestionarError(error, res, next) {
 export async function listar(req, res, next) {
     try {
         res.status(200).json(
-            await servicio.obtenerMatriculas(req.usuario.id)
+            await servicio.consultarMatriculasPorRol(req.usuario)
         );
     } catch (error) {
         next(error);
@@ -72,7 +72,7 @@ export async function obtener(req, res, next) {
             });
         }
 
-        const matricula = await servicio.obtenerMatricula(req.usuario.id, id);
+        const [matricula] = await servicio.consultarMatriculasPorRol(req.usuario, id);
 
         if (!matricula) {
             return res.status(404).json({
