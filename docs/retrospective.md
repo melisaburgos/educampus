@@ -23,9 +23,9 @@ He utilizado GitHub, Trello y Kanban para organizar las tareas, gestionar ramas 
 
 ## Mejoras futuras
 
-- Ampliar los permisos según el rol del usuario.
+- Ampliar el modelo de espacios académicos para instituciones con varios administradores autorizados.
 - Incorporar nuevas funcionalidades académicas.
-- Automatizar las pruebas.
+- Ampliar las 37 pruebas automatizadas con pruebas de integración y autorización cruzada por ID.
 
 ## Conclusión
 
