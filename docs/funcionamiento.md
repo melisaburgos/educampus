@@ -23,7 +23,7 @@ Muestra estadísticas generales del espacio académico y permite acceder a los d
 
 ## 4. Gestión de alumnos
 
-Permite registrar, consultar, modificar, eliminar y buscar alumnos, además de comprobar si sus cuentas están activadas.
+Permite registrar, consultar, modificar, eliminar y buscar alumnos, además de comprobar si sus cuentas están activadas. El alta y la edición incluyen el correo electrónico de contacto. Si la cuenta está activada, cambiar ese correo no modifica el correo de inicio de sesión.
 
 ![Gestión de alumnos](images/gestion-alumnos.png)
 
@@ -59,7 +59,7 @@ Las matrículas permiten relacionar alumnos con asignaturas y gestionar su estad
 
 ## 8. Generación de invitaciones
 
-El administrador genera un enlace temporal para que un alumno o profesor pueda activar su cuenta.
+El administrador genera un enlace temporal para que un alumno o profesor pueda activar su cuenta. El correo de la ficha se rellena automáticamente; en alumnos antiguos sin correo puede completarse en este paso. Puede copiar el enlace y compartirlo de forma privada o, si está autorizado, seleccionar el envío por EmailJS. El enlace muestra su fecha de caducidad (24 horas) y es de un solo uso.
 
 Por seguridad, el enlace privado se ha ocultado en la captura.
 
@@ -139,17 +139,19 @@ Cada administrador dispone de un espacio académico independiente, sin acceso a 
 
 ## 15. Pruebas automatizadas
 
-El backend ha sido sometido a 31 pruebas automatizadas.
+El backend ha sido sometido a 37 pruebas automatizadas.
 
 | Resultado | Cantidad |
 |---|---:|
-| Pruebas ejecutadas | 31 |
-| Pruebas superadas | 31 |
+| Pruebas ejecutadas | 37 |
+| Pruebas superadas | 37 |
 | Pruebas fallidas | 0 |
 
 Las pruebas verifican operaciones académicas, aislamiento de consultas, políticas de origen, cabeceras de seguridad y gestión de errores.
 
-![Resultado de las pruebas](images/pruebas.png)
+![Resultado de las pruebas (captura anterior, 31 pruebas)](images/pruebas.png)
+
+La ejecución final del 31/12/2026 incluyó seis pruebas adicionales de correo de alumnos. Se verificó también en el dominio público el registro con correo, el autocompletado de la invitación y la edición de una ficha existente. Consultar [validación final](validacion-final.md).
 
 ## 16. Mascota interactiva
 

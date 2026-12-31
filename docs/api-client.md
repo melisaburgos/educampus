@@ -7,14 +7,15 @@ El archivo `frontend/src/api/client.ts` centraliza las peticiones HTTP al backen
 
 ## Configuración
 
-La URL del backend se configura mediante la variable de entorno `VITE_API_URL`.
+En local, la URL del backend puede configurarse mediante `VITE_API_URL`. En producción se utiliza `/api/v1` por defecto, con el proxy de Vercel hacia el backend.
 
 Las peticiones utilizan `credentials: "include"` para gestionar las cookies de sesión.
 
 ## Operaciones implementadas
 
 - Consulta, creación, edición y eliminación de registros.
-- Registro e inicio de sesión.
+- Registro de administradores e inicio de sesión según el rol.
+- Generación de invitaciones y activación de cuentas de alumno y profesor.
 - Consulta y cierre de sesión.
 - Comunicación con PostgreSQL a través del backend.
 

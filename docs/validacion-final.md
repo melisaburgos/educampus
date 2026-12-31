@@ -2,7 +2,7 @@
 
 **Actividad 5 – Bootcamp Corner Estudios**  
 **Autora:** Melisa Estefania Burgos López  
-**Fecha de validación:** 24 de diciembre de 2026
+**Fecha de validación:** 24 y 31 de diciembre de 2026
 
 Este documento recoge las comprobaciones realizadas para la entrega de EduCampus y actualiza el estado de las pruebas, el despliegue y la seguridad descritos en el resto de la documentación.
 
@@ -36,17 +36,32 @@ Comprobaciones manuales realizadas durante el desarrollo y la validación del de
 | Interfaz en español y título EduCampus | Correcto |
 | Acceso al calendario académico | Correcto |
 
-Cada cuenta dispone de su propio espacio académico y de las mismas funcionalidades CRUD. La cuenta de demostración llamada administrador no tiene permisos globales. En las pruebas de aislamiento se utilizaron cuentas y registros de prueba; estas comprobaciones no sustituyen una auditoría de autorización de todos los endpoints.
+Cada administrador dispone de su propio espacio académico y puede gestionar sus CRUD; los alumnos y profesores consultan únicamente la información vinculada a sus fichas y asignaciones, sin permisos de escritura académica. Ningún administrador tiene acceso global a otros espacios. En las pruebas de aislamiento se utilizaron cuentas y registros de prueba; estas comprobaciones no sustituyen una auditoría de autorización de todos los endpoints.
+
+### Validación final en producción (31/12/2026)
+
+| Comprobación | Resultado observado |
+|---|---|
+| Correo de invitación real para alumno y profesor y activación en el dominio público | Correcto |
+| Fichas y datos académicos vinculados por rol | Correcto |
+| Segundo administrador sin datos del primero | Correcto |
+| Envío real de correo por administrador no autorizado | Bloqueado |
+| Invitación manual de alumno, activación y rechazo de reutilización | Correcto |
+| Alta de alumno con correo y autocompletado al invitar | Correcto |
+| Correo recuperado en ficha antigua y edición | Correcto |
+| Migración de correo en rama de pruebas y producción de Neon | Correcto |
+| Despliegue de frontend y backend tras integrar las mejoras | Correcto |
 
 ## 3. Pruebas automatizadas y dependencias
 
-Resultados obtenidos el 24/12/2026 en la terminal local:
+Resultados obtenidos en la terminal local:
 
 | Comando | Resultado |
 |---|---|
-| `npm --prefix backend test` | 31 pruebas superadas, 0 fallos |
-| `npm --prefix backend audit` | 0 vulnerabilidades conocidas detectadas |
-| `npm --prefix frontend audit` | 0 vulnerabilidades conocidas detectadas |
+| `npm --prefix backend test` (31/12/2026) | 37 pruebas superadas, 0 fallos |
+| `npm --prefix frontend run build` (31/12/2026) | Compilación correcta |
+| `npm --prefix backend audit` (24/12/2026) | 0 vulnerabilidades conocidas detectadas |
+| `npm --prefix frontend audit` (24/12/2026) | 0 vulnerabilidades conocidas detectadas |
 
 Las pruebas del backend incluyen comprobaciones con dependencias simuladas, aislamiento de consultas, validación de origen, cabeceras y tratamiento de errores. El resultado de npm audit corresponde a las dependencias y avisos conocidos en el momento de la ejecución; no garantiza la ausencia de otras vulnerabilidades.
 
@@ -59,6 +74,8 @@ Las pruebas del backend incluyen comprobaciones con dependencias simuladas, aisl
 - Validación del origen en las operaciones de modificación.
 - Cabeceras de seguridad, limitación del tamaño de cuerpos JSON y respuestas de error sin detalles internos.
 - Archivos de entorno excluidos del repositorio mediante Git.
+- Roles y generación de invitaciones con comprobación del propietario, token de 24 horas y un único uso, y restricción del envío real a administradores autorizados.
+- Correo de contacto del alumno separado del identificador de acceso; validación de coincidencia con la invitación.
 
 ### Firewall de Vercel
 
@@ -71,7 +88,7 @@ La regla aparece activada en el panel de Vercel. No se realizó una prueba delib
 - Verificar la ejecución efectiva del límite y ampliar la protección al registro y al frontend que actúa como proxy.
 - Comprobar la configuración de los despliegues de prueba y de las versiones anteriores.
 - Ampliar las pruebas de integración y autorización cruzada por ID, y verificar las cabeceras en producción.
-- Valorar roles diferenciados y una política CSP más completa.
+- Valorar una entidad de institución con administradores compartidos, verificación de nuevos administradores y una política CSP más completa.
 
 La revisión realizada es apropiada para documentar las comprobaciones de un prototipo académico, no una auditoría de seguridad exhaustiva. Se recomienda utilizar únicamente datos ficticios.
 

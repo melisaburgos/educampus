@@ -153,12 +153,13 @@ Los scripts de actualización del esquema se encuentran en `backend/sql/`.
 | [aislamiento-usuarios.sql](../backend/sql/aislamiento-usuarios.sql) | Separación de los espacios académicos. |
 | [roles-permisos.sql](../backend/sql/roles-permisos.sql) | Adaptación del esquema a los roles de usuario. |
 | [invitaciones-activacion.sql](../backend/sql/invitaciones-activacion.sql) | Activación de cuentas mediante invitaciones. |
+| [email-alumnos.sql](../backend/sql/email-alumnos.sql) | Correo de contacto de alumnos y recuperación desde cuentas vinculadas. |
 
 Las migraciones deben aplicarse sobre una base de datos compatible, respetando sus dependencias y comprobando previamente cuáles están instaladas.
 
 ## 9. Validación del esquema
 
-Se han comprobado directamente en Neon las restricciones del esquema PostgreSQL:
+En una comprobación anterior a la última migración de correo se consultaron directamente en Neon las siguientes restricciones del esquema PostgreSQL:
 
 | Elemento | Resultado |
 |---|---:|
@@ -183,6 +184,6 @@ Los datos académicos se conservan después de reiniciar el servidor, cerrar el 
 
 ## Correo de contacto de alumnos
 
-La migración `backend/sql/email-alumnos.sql` añade el correo de la ficha sin modificar propietarios, matrículas, contraseñas ni cuentas. Recupera el email de la cuenta vinculada cuando existe y deja sin correo las fichas antiguas no vinculadas.
+El 31/12/2026 se aplicó la migración en la rama de pruebas `roles-permisos` de Neon (5 fichas actualizadas) y en `production` (2 fichas actualizadas), con ejecución correcta. La migración `backend/sql/email-alumnos.sql` añade el correo de la ficha sin modificar propietarios, matrículas, contraseñas ni cuentas. Recupera el email de la cuenta vinculada cuando existe y deja sin correo las fichas antiguas no vinculadas.
 
 El formulario requiere un email válido para altas y ediciones. La API admite solicitudes antiguas sin ese campo para mantener compatibilidad; en una actualización, omitirlo conserva el valor existente. Si una ficha antigua no tiene correo, puede completarse al generar una invitación. Las invitaciones nuevas utilizan el email de la ficha y las pendientes no pueden activarse si su correo ya no coincide con el de la ficha. El administrador y el propio alumno pueden consultar el correo; no se añade a la respuesta para profesores. Editar el correo de contacto no modifica el identificador de acceso de una cuenta ya activada.

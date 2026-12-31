@@ -12,6 +12,8 @@
 | SearchBar | Búsqueda de registros. |
 | StatusBadge | Indicadores de estado. |
 | Modal | Ventanas de formularios. |
+| AlumnoForm | Alta y edición de alumnos, incluido correo de contacto. |
+| InvitacionModal | Generación de invitaciones, correo de ficha autocompletado, enlace manual o envío autorizado y caducidad. |
 | Header | Información del usuario y cierre de sesión. |
 | Sidebar | Menú de navegación. |
 | Footer | Pie de página. |

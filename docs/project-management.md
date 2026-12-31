@@ -79,3 +79,7 @@ la tarjeta a la columna Done.
 
 - [Repositorio de GitHub](https://github.com/melisaburgos/educampus)
 - [Tablero Kanban de Trello](https://trello.com/b/Z4Ka89Nf/educampus)
+
+## 8. Cierre técnico de la Actividad 5 — 31/12/2026
+
+Las mejoras de roles, permisos e invitaciones se integraron mediante el [PR #34](https://github.com/melisaburgos/educampus/pull/34). El correo de alumnos se completó en la rama `feature/email-alumnos` y se integró mediante el [PR #35](https://github.com/melisaburgos/educampus/pull/35). Se aplicó la migración en Neon, se superaron 37 pruebas del backend, se compiló el frontend y se verificó el resultado en Vercel. Consultar [validación final](validacion-final.md).

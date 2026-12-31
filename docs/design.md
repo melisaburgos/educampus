@@ -13,6 +13,7 @@ flowchart TD
     D --> E[Services]
     E --> F[(PostgreSQL - Neon)]
     B --> G[Einstein: mascota interactiva]
+    E --> H[EmailJS: invitaciones autorizadas]
 ```
 
 ## Frontend
@@ -44,7 +45,7 @@ PostgreSQL, alojado en Neon, almacena los registros académicos, usuarios y sesi
 
 Se utilizan Argon2, Express Session y cookies de sesión. El acceso a las rutas académicas requiere autenticación.
 
-Como prototipo, todas las cuentas registradas tienen las mismas operaciones CRUD en su espacio privado. Los servicios filtran por el usuario de la sesión y la base de datos comprueba que las relaciones pertenecen a la misma cuenta.
+Cada administrador puede gestionar los CRUD de su espacio privado. Los profesores y alumnos acceden a su información vinculada mediante invitaciones y permisos por rol, con calendario personal. Los servicios aplican el ámbito de los datos y la base de datos comprueba que las relaciones pertenecen al mismo espacio. El envío real de invitaciones mediante EmailJS se realiza desde el backend y solo para administradores autorizados.
 
 ## Decisiones de diseño
 

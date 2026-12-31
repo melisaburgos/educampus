@@ -20,17 +20,28 @@
 - Exclusión de archivos de entorno en Git (no equivale a eliminar secretos que pudieran existir en commits históricos).
 - Pruebas unitarias para cabeceras, origen y errores.
 
+## Roles e invitaciones
+
+- El administrador solo gestiona fichas de su espacio; alumno y profesor consultan los datos vinculados a su rol.
+- Registro público de administradores en el prototipo; alumnos y profesores acceden por invitación.
+- Tokens aleatorios de 256 bits, almacenados como hash SHA-256, caducidad de 24 horas, uso único y revocación de invitaciones pendientes anteriores de la misma ficha.
+- Comprobación de sesión, rol, propiedad y correo de la ficha al generar una invitación; validación de la coincidencia del correo al activar.
+- Envío real restringido en el backend a administradores autorizados mediante variables de entorno. El enlace manual es una alternativa; debe compartirse de forma privada.
+- El correo de contacto de alumnos no se devuelve a profesores y no modifica las credenciales de acceso de cuentas ya activadas.
+
 ## Pruebas manuales reportadas
 
 24/12/2026: CRUD con Laura; registro de Marcos y creación de un alumno; otro usuario no vio dicho registro; cuenta nueva sin registros ajenos; carga de módulos y sesión conservada al recargar en Vercel. Estas pruebas no son una auditoría ni verifican todos los caminos de autorización de la API.
 
+31/12/2026: activación de alumno y profesor mediante correo en producción; aislamiento de segundo administrador, bloqueo de envío no autorizado, activación manual y rechazo de reutilización. El backend superó 37 pruebas y el frontend compiló correctamente. Los resultados de la revisión de dependencias del 24/12/2026 se conservan como evidencia histórica.
+
 ## Pendiente antes de considerar un uso más amplio
 
-- En Vercel, activar y verificar límites de peticiones de autenticación (POST /api/v1/auth/login y /api/v1/auth/registro) tanto en el frontend que actúa de proxy como en el backend directamente accesible. Una regla de ejemplo inicial es 10 peticiones por minuto por IP, ajustada tras observar tráfico legítimo. No se añade un contador en memoria porque Vercel puede ejecutar varias instancias. Los límites de Vercel pueden ser regionales.
+- El backend de Vercel tiene activada una regla para el inicio de sesión de 30 peticiones por IP en 60 segundos. Verificar su ejecución efectiva (no se provocó un 429) y ampliar la protección al registro y al frontend que actúa como proxy.
 - Comprobar que los despliegues Preview no comparten credenciales de producción y que los despliegues antiguos no permiten acceso a los datos.
 - Revisar dependencias y lockfiles con npm audit, validar las cabeceras reales y realizar pruebas de API de acceso cruzado por ID (lectura, modificación, eliminación y relaciones).
-- Sincronizar la documentación y utilizar únicamente datos ficticios para este prototipo académico.
+- Verificar la identidad de administradores antes de permitir su registro en un uso real, revisar el tratamiento de datos personales y utilizar únicamente datos ficticios para este prototipo académico.
 
-No se necesita ninguna migración adicional para los refuerzos de esta revisión.
+Las migraciones aplicadas se detallan en [base de datos](database.md).
 
 Referencias: [OWASP REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) y [Vercel WAF Rate Limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
