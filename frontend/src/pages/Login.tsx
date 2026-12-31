@@ -114,16 +114,21 @@ export default function Login() {
 
                 </form>
 
-                <p className="text-center text-slate-600 mt-6">
-                    ¿No tienes cuenta?{" "}
-                    <Link
-                        to={"/registro" + (rol ? "?rol=" + rol : "")}
-                        className="text-blue-600 font-semibold hover:underline"
-                    >
-                        Regístrate
-                    </Link>
-                </p>
-
+ {rol === "admin" ? (
+    <p className="text-center text-slate-600 mt-6">
+        ¿No tienes cuenta?{" "}
+        <Link
+            to="/registro?rol=admin"
+            className="text-blue-600 font-semibold"
+        >
+            Regístrate
+        </Link>
+    </p>
+) : (
+    <p className="text-center text-slate-600 mt-6">
+        ¿No tienes cuenta? Solicita una invitación a tu administrador.
+    </p>
+)}
             </div>
 
         </div>

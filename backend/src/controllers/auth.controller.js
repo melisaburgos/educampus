@@ -9,7 +9,11 @@ function validarEmail(email) {
 export async function registrar(req, res, next) {
     try {
         const { nombre, email, password, rol = 'alumno' } = req.body ?? {};
-
+if (rol !== "admin") {
+    return res.status(403).json({
+        error: "Los alumnos y profesores deben activar su cuenta mediante una invitación."
+    });
+}
         if (
             !['admin', 'profesor', 'alumno'].includes(rol) ||
             typeof nombre !== "string" ||

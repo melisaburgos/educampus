@@ -1,29 +1,30 @@
 
-# Base de datos de EduCampus
+# 🗄️ Base de datos de EduCampus
 
-## Tecnología
+## 1. Tecnología
 
-PostgreSQL alojado en Neon Database.
+EduCampus utiliza PostgreSQL alojado en Neon Database como sistema de persistencia externa.
 
-## Tablas
+La conexión se realiza desde el backend mediante variables de entorno, evitando exponer las credenciales de acceso en el código fuente.
+
+## 2. Tablas de la base de datos
 
 | Tabla | Función |
 |---|---|
-| alumnos | Información de los alumnos. |
-| profesores | Información del profesorado. |
-| asignaturas | Asignaturas y profesores asignados. |
-| matriculas | Relación entre alumnos y asignaturas. |
-| eventos_calendario | Eventos académicos. |
-| usuarios | Cuentas de acceso a la aplicación. |
-| sesiones | Persistencia de sesiones. |
+| `usuarios` | Cuentas de acceso a la aplicación. |
+| `alumnos` | Fichas académicas de los alumnos. |
+| `profesores` | Información del profesorado. |
+| `asignaturas` | Asignaturas y profesores asignados. |
+| `matriculas` | Relación entre alumnos y asignaturas. |
+| `eventos_calendario` | Eventos académicos. |
+| `sesiones` | Persistencia de sesiones de usuario. |
+| `invitaciones_activacion` | Gestión de invitaciones para activar cuentas. |
 
-## Espacios independientes
+![Base de datos PostgreSQL en Neon](images/neon-tablas.png)
 
-Las cinco tablas académicas tienen una columna `usuario_id` que referencia a `usuarios.id`. Las cuentas nuevas empiezan sin registros. No se comparten datos privados entre cuentas.
+## 3. Diagrama entidad-relación
 
-Para una base ya creada, ejecutar [aislamiento-usuarios.sql](../backend/sql/aislamiento-usuarios.sql) en Neon antes de arrancar la API. La migración conserva y asigna los registros sin propietario a la cuenta original indicada en el script. Si la primera fase ya se ejecutó, completa las restricciones sin repetir los cambios. La columna histórica `rol` se conserva por compatibilidad con el esquema, pero no concede permisos.
-
-## Relaciones
+El siguiente diagrama representa las relaciones entre las principales entidades de EduCampus.
 
 ```mermaid
 erDiagram
@@ -32,21 +33,148 @@ erDiagram
     USUARIOS ||--o{ ASIGNATURAS : posee
     USUARIOS ||--o{ MATRICULAS : posee
     USUARIOS ||--o{ EVENTOS_CALENDARIO : posee
-    PROFESORES ||--o{ ASIGNATURAS : imparte
+    USUARIOS ||--o{ INVITACIONES_ACTIVACION : genera
+
+    USUARIOS o|--o{ ALUMNOS : cuenta_vinculada
+    USUARIOS o|--o{ PROFESORES : cuenta_vinculada
+
+    PROFESORES o|--o{ ASIGNATURAS : imparte
     ALUMNOS ||--o{ MATRICULAS : realiza
     ASIGNATURAS ||--o{ MATRICULAS : contiene
+
+    ALUMNOS o|--o{ INVITACIONES_ACTIVACION : recibe
+    PROFESORES o|--o{ INVITACIONES_ACTIVACION : recibe
+
+    USUARIOS {
+        int id PK
+        text email UK
+    }
+
+    ALUMNOS {
+        int id PK
+        int usuario_id FK
+        int cuenta_id FK
+    }
+
+    PROFESORES {
+        int id PK
+        int usuario_id FK
+        int cuenta_id FK
+    }
+
+    ASIGNATURAS {
+        int id PK
+        int usuario_id FK
+        int profesor_id FK
+    }
+
+    MATRICULAS {
+        int id PK
+        int usuario_id FK
+        int alumno_id FK
+        int asignatura_id FK
+    }
+
+    EVENTOS_CALENDARIO {
+        int id PK
+        int usuario_id FK
+    }
+
+    INVITACIONES_ACTIVACION {
+        int id PK
+        int usuario_id FK
+        int alumno_id FK
+        int profesor_id FK
+        text token_hash UK
+    }
+
+    SESIONES {
+        string sid PK
+    }
 ```
 
-## Integridad de los datos
+El diagrama es una representación simplificada de las claves y relaciones principales. No incluye todos los atributos ni los índices adicionales de las tablas.
 
-- Claves primarias y foráneas.
-- Control de matrículas duplicadas.
-- Códigos de asignatura y correos de profesores únicos dentro de cada cuenta.
-- Claves foráneas compuestas para impedir relaciones entre registros de cuentas distintas.
-- Restricciones de eliminación de registros relacionados.
+La tabla `sesiones` no tiene una clave foránea directa con `usuarios`.
+
+## 4. Relaciones principales
+
+| Relación | Descripción |
+|---|---|
+| Usuario - Alumno | El administrador gestiona sus fichas de alumnos. |
+| Usuario - Profesor | El administrador gestiona sus fichas de profesores. |
+| Profesor - Asignatura | Un profesor puede impartir varias asignaturas. |
+| Alumno - Matrícula | Un alumno puede tener varias matrículas. |
+| Asignatura - Matrícula | Una asignatura puede tener varios alumnos matriculados. |
+| Usuario - Evento | Los eventos se asocian a un usuario. |
+| Usuario - Invitación | El administrador puede generar invitaciones. |
+| Alumno o profesor - Invitación | La invitación permite activar una cuenta vinculada a una ficha académica. |
+
+La relación entre alumnos y asignaturas es de muchos a muchos y se resuelve mediante la tabla intermedia `matriculas`.
+
+## 5. Aislamiento de datos
+
+Las cinco tablas académicas incorporan la columna `usuario_id`, que referencia a `usuarios.id`.
+
+Este modelo permite mantener espacios académicos independientes y restringir el acceso a registros ajenos.
+
+Las tablas `alumnos` y `profesores` incorporan además la columna `cuenta_id`, que permite vincular una ficha académica con su correspondiente cuenta de acceso.
+
+## 6. Integridad referencial
+
+La base de datos incorpora mecanismos para mantener la coherencia de la información:
+
+- Claves primarias para identificar los registros.
+- Claves foráneas para relacionar las entidades.
+- Claves foráneas compuestas para impedir relaciones entre registros pertenecientes a administradores diferentes.
+- Restricción de matrículas duplicadas mediante la combinación de `alumno_id` y `asignatura_id`.
+- Correo electrónico único en la tabla `usuarios`.
+- Hash de invitación único en `invitaciones_activacion`.
+- Eliminación en cascada de invitaciones cuando se elimina su ficha académica.
+- Desvinculación del profesor de una asignatura mediante `ON DELETE SET NULL`.
+
+## 7. Seguridad
+
 - Contraseñas almacenadas mediante hash Argon2.
-- Conexión configurada mediante variables de entorno.
+- Persistencia de sesiones en PostgreSQL.
+- Control de acceso basado en roles.
+- Invitaciones temporales para activar cuentas.
+- Almacenamiento del hash del token de invitación.
+- Separación de los espacios académicos.
+- Credenciales de conexión mediante variables de entorno.
 
-## Persistencia
+## 8. Migraciones SQL
 
-Los datos se conservan después de reiniciar el servidor y recargar la aplicación, sin utilizar LocalStorage.
+Los scripts de actualización del esquema se encuentran en `backend/sql/`.
+
+| Script | Finalidad |
+|---|---|
+| [aislamiento-usuarios.sql](../backend/sql/aislamiento-usuarios.sql) | Separación de los espacios académicos. |
+| [roles-permisos.sql](../backend/sql/roles-permisos.sql) | Adaptación del esquema a los roles de usuario. |
+| [invitaciones-activacion.sql](../backend/sql/invitaciones-activacion.sql) | Activación de cuentas mediante invitaciones. |
+
+Las migraciones deben aplicarse sobre una base de datos compatible, respetando sus dependencias y comprobando previamente cuáles están instaladas.
+
+## 9. Validación del esquema
+
+Se han comprobado directamente en Neon las restricciones del esquema PostgreSQL:
+
+| Elemento | Resultado |
+|---|---:|
+| Tablas | 8 |
+| Claves primarias | 8 |
+| Claves foráneas | 16 |
+| Restricciones UNIQUE | 3 |
+| Total de restricciones consultadas | 27 |
+
+## 10. Persistencia
+
+Los datos académicos se conservan después de reiniciar el servidor, cerrar el navegador o recargar la aplicación, sin utilizar LocalStorage como sistema de persistencia académica.
+
+## Documentación relacionada
+
+- [Manual de funcionamiento](funcionamiento.md)
+- [Roles y permisos](roles-permisos.md)
+- [Seguridad](seguridad.md)
+- [API REST](api.md)
+- [Pruebas automatizadas](testing.md)

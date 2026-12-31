@@ -15,6 +15,10 @@ import type {
     DatosRegistro,
     DatosLogin
 } from "../types/Usuario";
+import type {
+    DatosInvitacion,
+    Invitacion
+} from "../types/Invitacion";
 
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV
   ? 'http://localhost:3000/api/v1'
@@ -26,7 +30,7 @@ async function solicitar<T>(
 ): Promise<T> {
  const respuesta = await fetch(`${API_URL}${ruta}`, {
     ...opciones,
-    credentials: "include"
+   credentials: opciones?.credentials ?? "include"
 });
 
   if (!respuesta.ok) {
@@ -246,5 +250,34 @@ export async function obtenerSesion(): Promise<Usuario | null> {
 export function cerrarSesion(): Promise<void> {
     return solicitar<void>("/auth/logout", {
         method: "POST"
+    });
+}
+// API de invitaciones
+
+export function crearInvitacion(
+    datos: DatosInvitacion
+): Promise<Invitacion> {
+    return solicitar<Invitacion>("/invitaciones", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(datos)
+    });
+}
+export function activarCuenta(
+    token: string,
+    password: string
+): Promise<Usuario> {
+    return solicitar<Usuario>("/invitaciones/activar", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        credentials: "omit",
+        body: JSON.stringify({
+            token,
+            password
+        })
     });
 }

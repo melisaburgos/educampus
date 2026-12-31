@@ -14,6 +14,7 @@ import { pool } from "./config/db.js";
 import { requerirSesion, requerirRol } from "./middlewares/auth.middleware.js";
 import { protegerOrigen } from "./middlewares/origen.middleware.js";
 import { cabecerasSeguridad } from "./middlewares/seguridad.middleware.js";
+import invitacionRoutes from "./routes/invitacion.routes.js";
 
 dotenv.config()
 
@@ -83,6 +84,7 @@ app.use("/api/v1/calendario", requerirSesion, requerirRol("admin", "profesor", "
 app.use("/api/v1/asignaturas", requerirSesion, protegerEscritura, asignaturaRoutes);
 app.use("/api/v1/matriculas", requerirSesion, protegerEscritura, matriculaRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/invitaciones", invitacionRoutes);
 
 app.get('/api/v1/health', (req, res) => {
     res.status(200).json({

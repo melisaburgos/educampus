@@ -1,6 +1,14 @@
 import { pool } from "../config/db.js";
 
-const campos = "id, nombre, apellidos, email, especialidad, estado";
+const campos = `
+    id,
+    nombre,
+    apellidos,
+    email,
+    especialidad,
+    estado,
+    (cuenta_id IS NOT NULL) AS cuenta_vinculada
+`;
 
 export async function obtenerProfesores(usuarioId) {
     const resultado = await pool.query(
@@ -63,6 +71,9 @@ export async function consultarProfesoresPorRol(usuario, id = null) {
     if (id !== null) parametros.push(id);
     const resultado = await pool.query(
         `SELECT p.id, p.nombre, p.apellidos, p.email, p.especialidad, p.estado
+        ${usuario.rol === "admin"
+    ? ", (p.cuenta_id IS NOT NULL) AS cuenta_vinculada"
+    : ""}
           FROM profesores p WHERE ${filtros[usuario.rol]}${filtroId} ORDER BY p.id`,
         parametros
     );

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, Navigate } from "react-router-dom";
 import { useSearchParams } from "react-router-dom";
 import type { RolUsuario } from "../types/Usuario";
 import { useAuth } from "../hooks/useAuth";
@@ -54,6 +54,9 @@ export default function Registro() {
             setGuardando(false);
         }
     }
+   if (rol !== "admin") {
+    return <Navigate to={rol ? `/login?rol=${rol}` : "/"} replace />;
+}
 
     return (
         <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6">

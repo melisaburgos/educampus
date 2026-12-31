@@ -4,4 +4,5 @@ export interface Alumno {
     apellidos: string
     estudios: string
     estado: 'alta' | 'baja'
+    cuenta_vinculada?: boolean;
 }

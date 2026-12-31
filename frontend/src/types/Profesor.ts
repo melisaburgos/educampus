@@ -5,4 +5,5 @@ export type Profesor = {
     email: string;
     especialidad: string;
     estado: "alta" | "baja";
+    cuenta_vinculada?: boolean;
 };

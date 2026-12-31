@@ -1,6 +1,13 @@
 import { pool } from "../config/db.js";
 
-const campos = "id, nombre, apellidos, estudios, estado";
+const campos = `
+    id,
+    nombre,
+    apellidos,
+    estudios,
+    estado,
+    (cuenta_id IS NOT NULL) AS cuenta_vinculada
+`;
 
 export async function obtenerAlumnos(usuarioId) {
     const resultado = await pool.query(
@@ -62,10 +69,16 @@ export async function consultarAlumnosPorRol(usuario, id = null) {
     const parametros = [usuario.id];
     const filtroId = id === null ? "" : " AND a.id = $2";
     if (id !== null) parametros.push(id);
-    const resultado = await pool.query(
-        `SELECT a.id, a.nombre, a.apellidos, a.estudios, a.estado
-          FROM alumnos a WHERE ${filtros[usuario.rol]}${filtroId} ORDER BY a.id`,
-        parametros
-    );
-    return resultado.rows;
+ const resultado = await pool.query(
+    `SELECT a.id, a.nombre, a.apellidos, a.estudios, a.estado
+        ${usuario.rol === "admin"
+            ? ", (a.cuenta_id IS NOT NULL) AS cuenta_vinculada"
+            : ""}
+    FROM alumnos a
+    WHERE ${filtros[usuario.rol]}${filtroId}
+    ORDER BY a.id`,
+    parametros
+);
+
+return resultado.rows;
 }

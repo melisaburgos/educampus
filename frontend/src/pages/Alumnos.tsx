@@ -8,6 +8,7 @@ import Modal from '../components/Modal'
 import AlumnoForm from '../components/AlumnoForm'
 import { useAlumnos } from '../hooks/useAlumnos'
 import type { Alumno } from '../types/Alumno'
+import InvitacionModal from "../components/InvitacionModal";
 
 const normalizar = (texto: string) =>
   texto
@@ -22,6 +23,8 @@ export default function Alumnos() {
   const [modalAbierto, setModalAbierto] = useState(false)
   const [mensaje, setMensaje] = useState('')
   const [alumnoSeleccionado, setAlumnoSeleccionado] = useState<Alumno | null>(null)
+  const [alumnoInvitado, setAlumnoInvitado] =
+  useState<Alumno | null>(null);
   const { alumnos, agregarAlumno, editarAlumno, borrarAlumno, loading, error, recargarAlumnos } = useAlumnos()
 
 const registrarAlumno = async (datos: Omit<Alumno, 'id'>) => {
@@ -130,6 +133,21 @@ const confirmarEliminacion = async (id: number) => {
             >
                 Eliminar
             </Button>
+      {alumno.estado === "alta" &&
+    alumno.cuenta_vinculada === false && (
+        <Button
+            variant="secondary"
+            onClick={() => setAlumnoInvitado(alumno)}
+        >
+            Generar invitación
+        </Button>
+)}
+
+{alumno.cuenta_vinculada === true && (
+    <span className="text-green-700 text-sm font-medium">
+        ✓ Cuenta activada
+    </span>
+)}
         </div>
     ),
 }] : []),
@@ -157,6 +175,14 @@ const confirmarEliminacion = async (id: number) => {
         />
     )}
 </Modal>   
+{puedeEditar && alumnoInvitado && (
+    <InvitacionModal
+        tipo="alumno"
+        fichaId={alumnoInvitado.id}
+        nombre={`${alumnoInvitado.nombre} ${alumnoInvitado.apellidos}`}
+        onClose={() => setAlumnoInvitado(null)}
+    />
+)}
     </>
   )
 }

@@ -5,8 +5,13 @@ import { useMatriculas } from '../hooks/useMatriculas'
 import { useAsignaturas } from '../hooks/useAsignaturas'
 import { useCalendario } from '../hooks/useCalendario'
 import { useState, useEffect } from 'react'
-
+import { useAuth } from '../hooks/useAuth'
 export default function Inicio() {
+ const { usuario } = useAuth()
+
+const esAdmin = usuario?.rol === 'admin'
+const esProfesor = usuario?.rol === 'profesor'
+const esAlumno = usuario?.rol === 'alumno'
   const {
     profesores,
     loading: loadingProfesores,
@@ -52,7 +57,7 @@ const proximosEventos = eventos.filter(
   evento => new Date(evento.fecha_inicio).getTime() >= ahora
 ).length
 
-  return (
+   return (
     <>
       <h2 className="text-2xl font-bold text-white mb-6">
         Inicio
@@ -60,56 +65,64 @@ const proximosEventos = eventos.filter(
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
-        <AlumnoStats />
+        {(esAdmin || esProfesor) && <AlumnoStats />}
 
-        <Card title="Profesores">
-          <p className="text-3xl font-bold">
-            {loadingProfesores
+        {(esAdmin || esAlumno) && (
+          <Card title={esAlumno ? "Mis profesores" : "Profesores"}>
+            <p className="text-3xl font-bold">
+              {loadingProfesores
+                ? 'Cargando...'
+                : errorProfesores
+                  ? 'No disponible'
+                  : profesores.length}
+            </p>
+          </Card>
+        )}
+
+        {(esAdmin || esAlumno) && (
+          <Card title="Matrículas activas">
+            <p className="text-3xl font-bold text-green-600">
+              {loadingMatriculas
+                ? 'Cargando...'
+                : errorMatriculas
+                  ? 'No disponible'
+                  : matriculasActivas}
+            </p>
+          </Card>
+        )}
+
+        {(esAdmin || esAlumno) && (
+          <Card title="Matrículas pendientes">
+            <p className="text-3xl font-bold text-amber-600">
+              {loadingMatriculas
+                ? 'Cargando...'
+                : errorMatriculas
+                  ? 'No disponible'
+                  : matriculasPendientes}
+            </p>
+          </Card>
+        )}
+
+        <Card title={esAdmin ? "Total de asignaturas" : "Mis asignaturas"}>
+          <p className="text-3xl font-bold text-blue-600">
+            {loadingAsignaturas
               ? 'Cargando...'
-              : errorProfesores
+              : errorAsignaturas
                 ? 'No disponible'
-                : profesores.length}
+                : asignaturas.length}
           </p>
         </Card>
 
-        <Card title="Matrículas activas">
-          <p className="text-3xl font-bold text-green-600">
-            {loadingMatriculas
+        <Card title="Próximos eventos">
+          <p className="text-3xl font-bold text-purple-600">
+            {loadingEventos
               ? 'Cargando...'
-              : errorMatriculas
+              : errorEventos
                 ? 'No disponible'
-                : matriculasActivas}
+                : proximosEventos}
           </p>
         </Card>
 
-        <Card title="Matrículas pendientes">
-          <p className="text-3xl font-bold text-amber-600">
-            {loadingMatriculas
-              ? 'Cargando...'
-              : errorMatriculas
-                ? 'No disponible'
-                : matriculasPendientes}
-          </p>
-        </Card>
-<Card title="Total de asignaturas">
-  <p className="text-3xl font-bold text-blue-600">
-    {loadingAsignaturas
-      ? 'Cargando...'
-      : errorAsignaturas
-        ? 'No disponible'
-        : asignaturas.length}
-  </p>
-</Card>
-
-<Card title="Próximos eventos">
-  <p className="text-3xl font-bold text-purple-600">
-    {loadingEventos
-      ? 'Cargando...'
-      : errorEventos
-        ? 'No disponible'
-        : proximosEventos}
-  </p>
-</Card>
       </div>
     </>
   )

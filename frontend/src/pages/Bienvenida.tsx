@@ -8,7 +8,6 @@ export default function Bienvenida() {
     return <main className="min-h-screen bg-slate-900 text-white px-6 py-10">
         <div className="max-w-5xl mx-auto text-center">
             <h1 className="text-4xl font-bold text-blue-300">EduCampus</h1>
-            <img src="/einstein.png" alt="Einstein, mascota de EduCampus" className="mx-auto my-6 w-40 h-40 object-contain rounded-2xl motion-safe:animate-pulse" />
             <h2 className="text-2xl font-semibold">¡Bienvenido a EduCampus!</h2>
             <p className="text-slate-300 mt-2">Selecciona tu perfil para comenzar</p>
             <div className="grid gap-5 md:grid-cols-3 mt-8">

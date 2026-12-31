@@ -33,7 +33,7 @@ for (const [modulo, datos] of casos) {
         });
 
         const req = {
-            usuario: { id: 47 },
+            usuario: { id: 47, rol: "admin" },
             params: { id: "19" },
             body: { ...datos, usuario_id: 99 }
         };
@@ -45,7 +45,13 @@ for (const [modulo, datos] of casos) {
             assert.equal(res.codigo, codigo);
             assert.equal(consultas.length, 1, operacion);
             const { sql, parametros } = consultas.pop();
-            assert.equal(parametros.at(-1), 47, operacion);
+            if (operacion === "listar" || operacion === "obtener") {
+    const filtro = sql.match(/\busuario_id\s*=\s*\$(\d+)/i);
+    assert.ok(filtro, "Debe filtrar por el propietario");
+    assert.equal(parametros[Number(filtro[1]) - 1], 47, operacion);
+} else {
+    assert.equal(parametros.at(-1), 47, operacion);
+}
             assert.ok(!parametros.includes(99), "No aceptar usuario_id del cuerpo");
             if (operacion === "crear") {
                 assert.match(sql, /INSERT INTO\s+\w+\s*\([^)]*usuario_id/i);
@@ -65,7 +71,7 @@ for (const [modulo, datos] of casos) {
     test(`${modulo}: un ID no disponible devuelve 404`, async t => {
         const controlador = await import(`../src/controllers/${modulo}.controller.js`);
         t.mock.method(pool, "query", async () => ({ rows: [], rowCount: 0 }));
-        const req = { usuario: { id: 47 }, params: { id: "19" }, body: datos };
+        const req = { usuario: { id: 47, rol: "admin" }, params: { id: "19" }, body: datos };
         for (const operacion of ["obtener", "actualizar", "eliminar"]) {
             const res = respuesta();
             await controlador[operacion](req, res, error => { throw error; });

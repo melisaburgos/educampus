@@ -8,7 +8,7 @@ import Modal from "../components/Modal";
 import ProfesorForm from "../components/ProfesorForm";
 import { useProfesores } from "../hooks/useProfesores";
 import type { Profesor } from "../types/Profesor";
-
+import InvitacionModal from "../components/InvitacionModal";
 const normalizar = (texto: string) =>
     texto
         .normalize("NFD")
@@ -21,9 +21,11 @@ export default function Profesores() {
     const [busqueda, setBusqueda] = useState("");
     const [modalAbierto, setModalAbierto] = useState(false);
     const [mensaje, setMensaje] = useState<{ texto: string } | null>(null);
-    const [profesorSeleccionado, setProfesorSeleccionado] =
-        useState<Profesor | null>(null);
+   const [profesorSeleccionado, setProfesorSeleccionado] =
+    useState<Profesor | null>(null);
 
+const [profesorInvitado, setProfesorInvitado] =
+    useState<Profesor | null>(null);
     const {
         profesores,
         agregarProfesor,
@@ -191,6 +193,21 @@ export default function Profesores() {
                                     >
                                         Eliminar
                                     </Button>
+                                  {profesor.estado === "alta" &&
+    profesor.cuenta_vinculada === false && (
+        <Button
+            variant="secondary"
+            onClick={() => setProfesorInvitado(profesor)}
+        >
+            Generar invitación
+        </Button>
+)}
+
+{profesor.cuenta_vinculada === true && (
+    <span className="text-green-700 text-sm font-medium">
+        ✓ Cuenta activada
+    </span>
+)}
                                 </div>
                             )
                         }] : [])
@@ -215,6 +232,15 @@ export default function Profesores() {
                     />
                 )}
             </Modal>
+            {puedeEditar && profesorInvitado && (
+    <InvitacionModal
+        tipo="profesor"
+        fichaId={profesorInvitado.id}
+        nombre={`${profesorInvitado.nombre} ${profesorInvitado.apellidos}`}
+        email={profesorInvitado.email}
+        onClose={() => setProfesorInvitado(null)}
+    />
+)}
         </>
     );
 }

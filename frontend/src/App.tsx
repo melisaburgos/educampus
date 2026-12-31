@@ -24,6 +24,7 @@ import ProfesorProvider from "./context/ProfesorContext";
 import CalendarioProvider from "./context/CalendarioContext";
 import AsignaturaProvider from "./context/AsignaturaContext";
 import MatriculaProvider from "./context/MatriculaContext";
+import Activar from "./pages/Activar";
 
 const Alumnos = lazy(() => import("./pages/Alumnos"));
 const Profesores = lazy(() => import("./pages/Profesores"));
@@ -54,6 +55,11 @@ function App() {
                 </p>
             </div>
         );
+    }
+
+       // Ruta pública de activación de cuentas
+    if (location.pathname === "/activar") {
+        return <Activar />;
     }
 
     if (!usuario) {

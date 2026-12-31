@@ -7,7 +7,7 @@ interface HeaderProps {
 }
 
 export default function Header({ title, userName }: HeaderProps) {
-    const { logout } = useAuth();
+    const { usuario, logout } = useAuth();
     const [cerrando, setCerrando] = useState(false);
 
     async function handleLogout() {
@@ -47,8 +47,16 @@ export default function Header({ title, userName }: HeaderProps) {
                 <div>
                     <p className="font-semibold">{userName}</p>
                     <p className="text-sm text-blue-200 capitalize">
+    {usuario?.rol === "admin"
+        ? "Administrador"
+        : usuario?.rol === "profesor"
+            ? "Profesor"
+            : usuario?.rol === "alumno"
+                ? "Alumno"
+                : "Rol no disponible"}
+                </p>
                         Mi espacio académico
-                    </p>
+
                 </div>
 
                 <button
